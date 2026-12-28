@@ -1,0 +1,656 @@
+@proposition4 : ∀ {B G : Type} [inst : Fintype B] [inst_1 : DecidableEq B] {t : ℕ} {ε : ℝ} [inst_2 : Group G]
+  (d : B → Slot) (E₁ E₂ E₃ : G → Finset B) (a : Finset B) (avg : (G → G → ℝ) → ℝ),
+  (avg fun x x => 0) = 0 →
+    ∀ (A : G → (Finset B → ℝ) →ₗ[ℝ] ℝ),
+      (∀ (u : G) (f : Finset B → ℝ), (A u) f = avg fun x y => f (Oracle.pack d (E₁ x) (E₂ y) (E₃ (y⁻¹ * x⁻¹ * u)) a)) →
+        ∀ (P : Submodule ℝ (G → ℝ)),
+          0 ≤ ε →
+            (∀ (s₁ s₂ s₃ : Finset B),
+                ∃ q ∈ P,
+                  ∀ (u : G),
+                    |(avg fun x y => mono s₁ (E₁ x) * mono s₂ (E₂ y) * mono s₃ (E₃ (y⁻¹ * x⁻¹ * u))) - q u| ≤ ε) →
+              ∀ (p : MvPolynomial B ℝ),
+                p.totalDegree ≤ t →
+                  ∀ {M : ℝ},
+                    (∀ (x : Finset B), x.card ≤ t → |cubeEval p x| ≤ M) →
+                      ∃ Q ∈ P, ∀ (u : G), |(A u) (cubeEval p) - Q u| ≤ M * (1 + 2 * ↑(Fintype.card B)) ^ t * ε
+@theorem7 : ∀ {B : Type} [inst : Fintype B] [inst_1 : DecidableEq B] {t k m : ℕ} {ε : ℝ} {Y N : Finset B → Prop}
+  {η : Finset B → ℝ} {ν : ℕ → Finset B → ℝ},
+  ProbOn Y η →
+    (∀ (d : ℕ), 4 ≤ d → d ≤ m → ProbOn N (ν d)) →
+      (∀ (x : Finset B), x.card ≤ t → N x) →
+        Labels t k ε η ν m →
+          0 ≤ ε →
+            Budget B t ε →
+              4 + 240 * k ^ 2 ≤ m →
+                ∀ (p : MvPolynomial B ℝ),
+                  p.totalDegree ≤ t →
+                    ∀ {M : ℝ}, (∀ (x : Finset B), N x → |cubeEval p x| ≤ M) → |expVal η (cubeEval p)| ≤ 13 / 10 * M
+@theorem8 : ∀ {B : Type} [inst : Fintype B] [inst_1 : DecidableEq B] {t k m : ℕ} {ε : ℝ} {Y N : Finset B → Prop}
+  {η : Finset B → ℝ} {ν : ℕ → Finset B → ℝ} (I : Type) [inst_2 : Fintype I] [inst_3 : DecidableEq I],
+  ProbOn Y η →
+    (∀ (d : ℕ), 4 ≤ d → d ≤ m → ProbOn N (ν d)) →
+      (∀ (x : Finset B), x.card ≤ t → N x) →
+        Labels t k ε η ν m → 0 ≤ ε → Budget B t ε → 4 + 240 * k ^ 2 ≤ m → t < Fintype.card I → Conclusions I t Y N η
+@excludeMajority : ∀ {B I : Type} [inst : Fintype I] [inst_1 : DecidableEq I] [inst_2 : DecidableEq B] {t : ℕ}
+  [inst_3 : Fintype B] {C : Type} [inst_4 : Fintype C] {Y N : (I → Finset B) → Prop} {u v : (I → Finset B) → ℝ},
+  ProbOn Y u →
+    ProbOn N v →
+      (∀ (p : (I → Finset B) → ℝ), Low t p → expVal u p = expVal v p) →
+        ∀ (coins : C → ℝ) (trees : C → Oracle.Tree I B),
+          (∀ (c : C), (trees c).depth ≤ t) → ¬Majority Y N (acceptance coins trees)
+@Cert.noFactorTwo : ∀ {B : Type} [inst : Fintype B] [inst_1 : DecidableEq B] {t : ℕ} {Y N : Finset B → Prop}
+  {η w : Finset B → ℝ},
+  Cert t N η w →
+    ProbOn Y η →
+      ∀ (c : Finset B → ℝ),
+        (∀ (s : Finset B), t < s.card → c s = 0) →
+          ∀ {θ : ℝ},
+            0 < θ → (∀ (x : Finset B), Y x → 2 * θ ≤ poly c x) → (∀ (x : Finset B), N x → |poly c x| ≤ θ) → False
+def Oracle.Conclusions : {B : Type} →
+  [inst : Fintype B] →
+    [inst : DecidableEq B] →
+      (I : Type) →
+        [inst : Fintype I] →
+          [inst : DecidableEq I] → ℕ → (Finset B → Prop) → (Finset B → Prop) → (Finset B → ℝ) → Prop :=
+fun {B} [inst : Fintype B] [DecidableEq B] I [Fintype I] [DecidableEq I] t Y N η =>
+  (∀ (p : MvPolynomial B ℝ),
+      p.totalDegree ≤ t →
+        ∀ (M : ℝ), (∀ (x : Finset B), N x → |cubeEval p x| ≤ M) → |expVal η (cubeEval p)| ≤ 13 / 10 * M) ∧
+    (∃ u v,
+        ProbOn (OrYes Y N) u ∧
+          ProbOn (OrNo N) v ∧
+            ∀ (p : MvPolynomial (I × B) ℝ), p.totalDegree ≤ t → expVal u (blockEval p) = expVal v (blockEval p)) ∧
+      (∀ (p : MvPolynomial (I × B) ℝ), p.totalDegree ≤ t → ¬SignTest (OrYes Y N) (OrNo N) (blockEval p)) ∧
+        ∀ (C : Type) [inst : Fintype C] (coins : C → ℝ) (trees : C → Oracle.Tree I B),
+          (∀ (c : C), (trees c).depth ≤ t) → ¬Majority (OrYes Y N) (OrNo N) (acceptance coins trees)
+def Oracle.Majority : {X : Type} → (X → Prop) → (X → Prop) → (X → ℝ) → Prop :=
+fun {X} Y N p => (∀ (x : X), Y x → 1 / 2 < p x) ∧ ∀ (x : X), N x → p x ≤ 1 / 2
+def Oracle.SignTest : {X : Type} → (X → Prop) → (X → Prop) → (X → ℝ) → Prop :=
+fun {X} Y N p => (∀ (x : X), Y x → 0 < p x) ∧ ∀ (x : X), N x → p x ≤ 0
+def Oracle.OrYes : {X I : Type} → (X → Prop) → (X → Prop) → (I → X) → Prop :=
+fun {X I} Y N x => (∀ (i : I), Y (x i) ∨ N (x i)) ∧ ∃ i, Y (x i)
+def Oracle.OrNo : {X I : Type} → (X → Prop) → (I → X) → Prop :=
+fun {X I} N x => ∀ (i : I), N (x i)
+structure Oracle.Haar.Stable : {G : Type} → [inst : Group G] → [inst : TopologicalSpace G] → Submodule ℝ (G → ℝ) → Prop
+number of parameters: 4
+constructor:
+Oracle.Haar.Stable.mk : ∀ {G : Type} [inst : Group G] [inst_1 : TopologicalSpace G] {W : Submodule ℝ (G → ℝ)},
+  FiniteDimensional ℝ ↥W → (∀ a ∈ W, Continuous a) → (∀ a ∈ W, ∀ (y : G), (fun x => a (x * y)) ∈ W) → Stable W
+fields:
+fd : FiniteDimensional ℝ ↥W
+cont : ∀ a ∈ W, Continuous a
+right : ∀ a ∈ W, ∀ (y : G), (fun x => a (x * y)) ∈ W
+def Oracle.Haar.Away : {G : Type} →
+  [inst : MeasurableSpace G] → MeasureTheory.Measure G → Submodule ℝ (G → ℝ) → Submodule ℝ (G → ℝ) → Prop :=
+fun {G} [MeasurableSpace G] μ P W => ∀ a ∈ W, ∀ b ∈ P, ∫ (x : G), a x * b x ∂μ = 0
+def Oracle.Haar.DimensionGap : {G : Type} →
+  [inst : Group G] →
+    [inst : TopologicalSpace G] →
+      [inst : MeasurableSpace G] → MeasureTheory.Measure G → Submodule ℝ (G → ℝ) → ℝ → Prop :=
+fun {G} [Group G] [TopologicalSpace G] [MeasurableSpace G] μ P D =>
+  ∀ (W : Submodule ℝ (G → ℝ)), Stable W → Away μ P W → W ≠ ⊥ → D ≤ ↑(Module.finrank ℝ ↥W)
+def Oracle.Neg.GapAt : ℕ → ℕ → Prop :=
+fun D ℓ => DimensionGap (haar D) (coords D ℓ) (groupSize D ^ (↑ℓ / 8))
+structure Oracle.Haar.LowSpace : {G : Type} →
+  [inst : Group G] → [inst : TopologicalSpace G] → Submodule ℝ (G → ℝ) → Prop
+number of parameters: 4
+constructor:
+Oracle.Haar.LowSpace.mk : ∀ {G : Type} [inst : Group G] [inst_1 : TopologicalSpace G] {P : Submodule ℝ (G → ℝ)},
+  Stable P → 1 ∈ P → (↑P).SeparatesPoints → LowSpace P
+fields:
+toStable : Stable P
+one : 1 ∈ P
+sep : (↑P).SeparatesPoints
+structure Oracle.Haar.UnitObs : {X : Type} → [inst : MeasurableSpace X] → (X → ℝ) → Prop
+number of parameters: 3
+constructor:
+Oracle.Haar.UnitObs.mk : ∀ {X : Type} [inst : MeasurableSpace X] {f : X → ℝ},
+  Measurable f → (∀ (x : X), |f x| ≤ 1) → UnitObs f
+fields:
+meas : Measurable f
+bd : ∀ (x : X), |f x| ≤ 1
+@mixing : ∀ {G : Type} [inst : Group G] [inst_1 : TopologicalSpace G] [inst_2 : TopologicalGroup G]
+  [inst_3 : CompactSpace G] [inst_4 : MeasurableSpace G] [inst_5 : BorelSpace G] [inst_6 : SecondCountableTopology G]
+  [inst_7 : T2Space G] (μ : MeasureTheory.Measure G) [inst_8 : MeasureTheory.IsProbabilityMeasure μ]
+  [inst_9 : μ.IsOpenPosMeasure] [inst_10 : μ.IsMulLeftInvariant] [inst_11 : μ.IsMulRightInvariant]
+  [inst_12 : μ.IsInvInvariant] [inst_13 : μ.WeaklyRegular] {P : Submodule ℝ (G → ℝ)} {f g h : G → ℝ} {D ε : ℝ},
+  LowSpace P →
+    0 < D →
+      DimensionGap μ P D →
+        0 < ε → 1 ≤ D * ε ^ 2 → UnitObs f → UnitObs g → UnitObs h → ∃ Q ∈ P, ∀ (u : G), |triple μ f g h u - Q u| ≤ ε
+@threeFactors : ∀ {D ℓ : ℕ},
+  0 < D →
+    1 ≤ ℓ →
+      GapAt D ℓ →
+        ∀ {f g h : G D → ℝ},
+          UnitObs f →
+            UnitObs g →
+              UnitObs h → ∃ Q ∈ coords D ℓ, ∀ (u : G D), |triple (haar D) f g h u - Q u| ≤ groupSize D ^ (-↑ℓ / 16)
+@independentHaar : ∀ {D : ℕ} (F : LocalGroup D → ℝ),
+  BM F → ∫ (l : LocalGroup D), F l ∂localHaar D = ∫ (a : ↥(U D)), ∫ (b : ↥(U D)), F (a, b) ∂singleHaar D ∂singleHaar D
+@schur : ∀ {r D : ℕ},
+  r ≤ D →
+    ∀ (T : PairedMatrix r D),
+      CommutesLocal T → ∃ c, T = ∑ p : Equiv.Perm (Fin r) × Equiv.Perm (Fin r), c p • localPerm p.1 p.2 ℂ D
+@EntryPolynomial.polynomial : ∀ {D ℓ : ℕ} {Q : ProjectorMatrix D → ℝ},
+  EntryPolynomial ℓ Q →
+    ℓ ≤ D →
+      ∃ q,
+        q.natDegree ≤ 4 * ℓ ∧
+          (∀ (a b : Fin D), Polynomial.eval (-1) q = avg Q (rankOne ℂ a b)) ∧
+            ∀ (d : ℕ) (e : Fin d × Fin d ↪ Fin D), Polynomial.eval (↑d) q = avg Q (embedded ℂ e)
+@Overlap.yes_max : ∀ {D : ℕ} (V W : ↥(U D)) (a b : Fin D),
+  IsGreatest (Overlap.productRange (localConj V W (rankOne ℂ a b))) 1
+@Overlap.no_bound : ∀ {d D : ℕ} (e : Fin d × Fin d ↪ Fin D) (V W : ↥(U D)),
+  1 / 3 ∈ upperBounds (Overlap.productRange (localConj V W (embedded ℂ e)))
+structure Oracle.Haar.Encoding : (G B : Type) → [inst : MeasurableSpace G] → [inst : MeasurableSpace (Finset B)] → Type
+number of parameters: 4
+constructor:
+Oracle.Haar.Encoding.mk : {G B : Type} →
+  [inst : MeasurableSpace G] →
+    [inst_1 : MeasurableSpace (Finset B)] →
+      (B → Slot) →
+        (first second third : G → Finset B) →
+          Finset B → Measurable first → Measurable second → Measurable third → Encoding G B
+fields:
+d : B → Slot
+first : G → Finset B
+second : G → Finset B
+third : G → Finset B
+aux : Finset B
+m1 : Measurable self.first
+m2 : Measurable self.second
+m3 : Measurable self.third
+def Oracle.Haar.Encoding.block : {G B : Type} →
+  [inst : MeasurableSpace G] →
+    [inst_1 : Fintype B] →
+      [inst_2 : DecidableEq B] →
+        [inst_3 : MeasurableSpace (Finset B)] → [inst_4 : Group G] → Encoding G B → G → G → G → Finset B :=
+fun {G B} [MeasurableSpace G] [Fintype B] [DecidableEq B] [MeasurableSpace (Finset B)] [Group G] e u x y =>
+  Oracle.pack e.d (e.first x) (e.second y) (e.third (y⁻¹ * x⁻¹ * u)) e.aux
+structure Oracle.Neg.Verifier : {D : ℕ} →
+  {B : Type} → [inst : Fintype B] → [inst : MeasurableSpace (Finset B)] → Encoding (G D) B → (Finset B → ℝ) → Prop
+number of parameters: 6
+constructor:
+Oracle.Neg.Verifier.mk : ∀ {D : ℕ} {B : Type} [inst : Fintype B] [inst_1 : MeasurableSpace (Finset B)]
+  {e : Encoding (G D) B} {v : Finset B → ℝ},
+  0 < D →
+    (part e.d Finset.univ Slot.aux).card = D →
+      part e.d e.aux Slot.aux = part e.d Finset.univ Slot.aux →
+        (∃ t, Trial e t ∧ ∀ (x : Finset B), IsGreatest (Set.range (acceptPair e t x)) (v x)) → Verifier e v
+fields:
+positive : 0 < D
+size : (part e.d Finset.univ Slot.aux).card = D
+full : part e.d e.aux Slot.aux = part e.d Finset.univ Slot.aux
+experiment : ∃ t, Trial e t ∧ ∀ (x : Finset B), IsGreatest (Set.range (acceptPair e t x)) (v x)
+structure Oracle.Neg.Trial : {D : ℕ} →
+  {B : Type} → [inst : MeasurableSpace (Finset B)] → Encoding (G D) B → Test D B → Prop
+number of parameters: 5
+constructor:
+Oracle.Neg.Trial.mk : ∀ {D : ℕ} {B : Type} [inst : MeasurableSpace (Finset B)] {e : Encoding (G D) B} {t : Test D B},
+  (∀ (a b c : Call D B) (p : ProofPair D), 0 ≤ t a b c p ∧ t a b c p ≤ 1) →
+    (∀ (x y z : G D) (p : ProofPair D), t (Sum.inr x) (Sum.inr y) (Sum.inr z) p = idealMinus (x * y * z) p) →
+      (∀ (x : G D) (b c : Call D B) (p : ProofPair D),
+          |t (Sum.inl (part e.d (e.first x) Slot.first)) b c p - t (Sum.inr x) b c p| ≤ 1 / 64) →
+        (∀ (a : Call D B) (y : G D) (c : Call D B) (p : ProofPair D),
+            |t a (Sum.inl (part e.d (e.second y) Slot.second)) c p - t a (Sum.inr y) c p| ≤ 1 / 64) →
+          (∀ (a b : Call D B) (z : G D) (p : ProofPair D),
+              |t a b (Sum.inl (part e.d (e.third z) Slot.third)) p - t a b (Sum.inr z) p| ≤ 1 / 64) →
+            Trial e t
+fields:
+range : ∀ (a b c : Call D B) (p : ProofPair D), 0 ≤ t a b c p ∧ t a b c p ≤ 1
+ideal : ∀ (x y z : G D) (p : ProofPair D), t (Sum.inr x) (Sum.inr y) (Sum.inr z) p = idealMinus (x * y * z) p
+first : ∀ (x : G D) (b c : Call D B) (p : ProofPair D),
+  |t (Sum.inl (part e.d (e.first x) Slot.first)) b c p - t (Sum.inr x) b c p| ≤ 1 / 64
+second : ∀ (a : Call D B) (y : G D) (c : Call D B) (p : ProofPair D),
+  |t a (Sum.inl (part e.d (e.second y) Slot.second)) c p - t a (Sum.inr y) c p| ≤ 1 / 64
+third : ∀ (a b : Call D B) (z : G D) (p : ProofPair D),
+  |t a b (Sum.inl (part e.d (e.third z) Slot.third)) p - t a b (Sum.inr z) p| ≤ 1 / 64
+def Oracle.Neg.idealMinus : {D : ℕ} → G D → ProofPair D → ℝ :=
+fun {D} A p =>
+  let v := Matrix.mulVec (minusBranch A) (splitKet ↑p.1 ↑p.2);
+  let w := Matrix.mulVec (spareOne A) (splitKet ↑p.1 ↑p.2);
+  (Matrix.dotProduct (star v) v).re + (Matrix.dotProduct (star w) w).re
+@spareRegression : ∀ {D : ℕ} (p : ProofPair D), ∃ A, minusBranch A = 0 ∧ spareOne A = 1 ∧ idealMinus A p = 1
+@Verifier.yes_sharp : ∀ {D : ℕ} {B : Type} [inst : Fintype B] [inst_1 : DecidableEq B]
+  [inst_2 : MeasurableSpace (Finset B)] {e : Encoding (G D) B} {v : Finset B → ℝ},
+  Verifier e v →
+    ∀ (a b : Fin D) (V W : ↥(U D)) (x y : G D), 183 / 256 ≤ v (e.block (target (localConj V W (rankOne ℂ a b))) x y)
+@Verifier.no_sharp : ∀ {D : ℕ} {B : Type} [inst : Fintype B] [inst_1 : DecidableEq B]
+  [inst_2 : MeasurableSpace (Finset B)] {e : Encoding (G D) B} {v : Finset B → ℝ},
+  Verifier e v →
+    ∀ {d : ℕ} (i : Fin d × Fin d ↪ Fin D) (V W : ↥(U D)) (x y : G D),
+      v (e.block (target (localConj V W (embedded ℂ i))) x y) ≤ 73 / 256
+@Verifier.ball : ∀ {D : ℕ} {B : Type} [inst : Fintype B] [inst_1 : MeasurableSpace (Finset B)] {e : Encoding (G D) B}
+  {v : Finset B → ℝ}, Verifier e v → ∀ (x : Finset B), 4 * x.card ≤ D → v x ≤ 1 / 3
+@concreteProposition4 : ∀ {B : Type} [inst : Fintype B] [inst_1 : DecidableEq B] [inst_2 : MeasurableSpace (Finset B)]
+  [inst_3 : MeasurableSingletonClass (Finset B)] {D : ℕ} (e : Encoding (G D) B) {ℓ : ℕ},
+  0 < D →
+    1 ≤ ℓ →
+      GapAt D ℓ →
+        ∀ (p : MvPolynomial B ℝ) {t : ℕ},
+          p.totalDegree ≤ t →
+            ∀ {M : ℝ},
+              (∀ (x : Finset B), x.card ≤ t → |cubeEval p x| ≤ M) →
+                ∃ Q ∈ coords D ℓ,
+                  ∀ (u : G D),
+                    |(e.A (haar D) u) (cubeEval p) - Q u| ≤
+                      M * (1 + 2 * ↑(Fintype.card B)) ^ t * groupSize D ^ (-↑ℓ / 16)
+@concreteLabels : ∀ {B : Type} [inst : Fintype B] [inst_1 : DecidableEq B] [inst_2 : MeasurableSpace (Finset B)]
+  [inst_3 : MeasurableSingletonClass (Finset B)] {D : ℕ} (e : Encoding (G D) B),
+  2 ^ 32 ≤ D →
+    GapAt D (cutoff D) →
+      ∀ (a b : Fin D) (t : ℕ),
+        Labels t (4 * cutoff D) (radius D) (yesLaw e (haar D) a b) (noLaw e (haar D)) (maxLabel D)
+@concreteBounds : ∀ {B : Type} [inst : Fintype B] [inst_1 : DecidableEq B] [inst_2 : MeasurableSpace (Finset B)]
+  [inst_3 : MeasurableSingletonClass (Finset B)] {D : ℕ} (e : Encoding (G D) B) {v : Finset B → ℝ},
+  2 ^ 32 ≤ D →
+    GapAt D (cutoff D) →
+      Verifier e v →
+        ∀ (a b : Fin D),
+          ProbOn (Yes v) (yesLaw e (haar D) a b) ∧
+            (∀ (d : ℕ), 4 ≤ d → d ≤ maxLabel D → ProbOn (No v) (noLaw e (haar D) d)) ∧
+              (∀ (x : Fin D → Finset B), OrYes (Yes v) (No v) x → ¬OrNo (No v) x) ∧
+                Conclusions (Fin D) (depthAt B D) (Yes v) (No v) (yesLaw e (haar D) a b)
+@exclusive : ∀ {B : Type} {v : Finset B → ℝ} {x : Finset B}, Yes v x → ¬No v x
+@exclusiveOR : ∀ {B : Type} {v : Finset B → ℝ} {I : Type} {x : I → Finset B}, OrYes (Yes v) (No v) x → ¬OrNo (No v) x
+parameter_depth : ∀ (B : Type) [inst : Fintype B] [inst_1 : Nonempty B] {N : ℝ} {q d K : ℕ},
+  1 < N → 1 + 2 * ↑(Fintype.card B) ≤ N ^ d → (2048 * d * q) ^ 4 ≤ K → q ≤ queryDegree B (labelOrder ⌊√↑K⌋₊) N
+@[reducible] def Oracle.Neg.Tests : {D : ℕ} → Submodule ℝ (G D → ℝ) → Type :=
+fun {D} W => ↥W →ₗ[ℝ] ℂ
+def Oracle.Neg.Weight : {D : ℕ} →
+  {V : Type} → [inst : AddCommGroup V] → [inst_1 : Module ℂ V] → (G D →* Module.End ℂ V) → (Index D → ℤ) → V → Prop :=
+fun {D} {V} [AddCommGroup V] [Module ℂ V] ρ w v => ∀ (z : Index D → ℂ) (hz : Phase z), (ρ (torus hz)) v = chi w z • v
+@GapCount.small_weight_binomial : ∀ {ℓ d : ℕ} {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] {A : Set (ι → ℤ)},
+  1 ≤ ℓ →
+    3 * ℓ ≤ Fintype.card ι →
+      16 ≤ Fintype.card ι →
+        d < (Fintype.card ι).choose ℓ →
+          (∀ (k : ℕ) (f : Fin k → ι → ℤ),
+              (∀ (a : Fin k), f a ∈ A) → (∀ (a b : Fin k), GapCount.ShiftEq (f a) (f b) → a = b) → k ≤ d) →
+            (∀ w ∈ A, ∀ (σ : Equiv.Perm ι), (fun i => w (σ i)) ∈ A) →
+              (∀ w ∈ A, ∀ (c : ℤ), (fun i => w i + c) ∈ A) →
+                (∀ w ∈ A,
+                    ∀ (i j : ι),
+                      2 ≤ (w i).natAbs →
+                        w j = 0 → ∃ v ∈ A, v i ≠ 0 ∧ v j ≠ 0 ∧ v i + v j = w i ∧ ∀ (k : ι), k ≠ i → k ≠ j → v k = w k) →
+                  ∀ {w : ι → ℤ}, w ∈ A → ∃ v ∈ A, GapCount.ShiftEq w v ∧ ∑ i : ι, (v i).natAbs < ℓ
+@weight_span : ∀ {D : ℕ} {W : Submodule ℝ (G D → ℝ)} (hw : Stable W),
+  Submodule.span ℂ {v | ∃ w, Weight (contragredient hw) w v} = ⊤
+@plane_trick : ∀ {D : ℕ} (i j : Index D),
+  i ≠ j →
+    ∀ (m : ℤ),
+      2 ≤ m.natAbs →
+        ∃ t,
+          ∃ (ht : Phase (twoPhase i j t)),
+            ∃ A B, t ^ m = -1 ∧ commPlane i j A ∧ commPlane i j B ∧ torus ht * A * torus ht * A⁻¹ = B * torus ht * B⁻¹
+@weights_split : ∀ {D : ℕ} {V : Type} [inst : AddCommGroup V] [inst_1 : Module ℂ V] (ρ : G D →* Module.End ℂ V),
+  Submodule.span ℂ {v | ∃ w, Weight ρ w v} = ⊤ →
+    16 ≤ Fintype.card (Index D) →
+      ∀ w ∈ occurs ρ,
+        ∀ (i j : Index D),
+          2 ≤ (w i).natAbs →
+            w j = 0 → ∃ v ∈ occurs ρ, v i ≠ 0 ∧ v j ≠ 0 ∧ v i + v j = w i ∧ ∀ (k : Index D), k ≠ i → k ≠ j → v k = w k
+@class_coords : ∀ {D ℓ : ℕ} (f : G D → ℂ),
+  (∀ (U A : G D), f (U * A * U⁻¹) = f A) →
+    ∀ {I : Type} [inst : Fintype I] (w : I → Index D → ℤ),
+      (∀ (j : I), ∑ i : Index D, (w j i).natAbs ≤ ℓ) →
+        (∀ (A : G D) (z : Index D → ℂ),
+            ↑↑A = Matrix.diagonal z →
+              (∀ (i : Index D), ‖z i‖ = 1) → ∏ i : Index D, z i = 1 → f A = ∑ j : I, ∏ i : Index D, z i ^ w j i) →
+          (fun A => (f A).re) ∈ coords D ℓ
+@small_character_binomial : ∀ {D ℓ : ℕ} {V : Type} [inst : AddCommGroup V] [inst_1 : Module ℂ V]
+  [inst_2 : FiniteDimensional ℂ V] (ρ : G D →* Module.End ℂ V),
+  Submodule.span ℂ {v | ∃ w, Weight ρ w v} = ⊤ →
+    3 * (ℓ + 1) ≤ Fintype.card (Index D) →
+      16 ≤ Fintype.card (Index D) →
+        Module.finrank ℂ V < (Fintype.card (Index D)).choose (ℓ + 1) →
+          (∀ w ∈ occurs ρ,
+              ∀ (i j : Index D),
+                2 ≤ (w i).natAbs →
+                  w j = 0 →
+                    ∃ v ∈ occurs ρ, v i ≠ 0 ∧ v j ≠ 0 ∧ v i + v j = w i ∧ ∀ (k : Index D), k ≠ i → k ≠ j → v k = w k) →
+            (fun A => ((LinearMap.trace ℂ V) (ρ A⁻¹)).re) ∈ coords D ℓ
+@character_obstruction : ∀ {D ℓ : ℕ} {W : Submodule ℝ (G D → ℝ)} (hw : Stable W),
+  1 ≤ ℓ → Away (haar D) (coords D ℓ) W → W ≠ ⊥ → realCharacter hw ∈ coords D ℓ → False
+@binomialGap : ∀ {D ℓ : ℕ},
+  16 ≤ 4 * D ^ 2 → 1 ≤ ℓ → 3 * (ℓ + 1) ≤ 4 * D ^ 2 → DimensionGap (haar D) (coords D ℓ) ↑((4 * D ^ 2).choose (ℓ + 1))
+@binomialMixing : ∀ {D ℓ : ℕ},
+  16 ≤ 4 * D ^ 2 →
+    1 ≤ ℓ →
+      3 * (ℓ + 1) ≤ 4 * D ^ 2 →
+        ∀ {f g h : G D → ℝ},
+          UnitObs f →
+            UnitObs g →
+              UnitObs h →
+                ∃ Q ∈ coords D ℓ, ∀ (u : G D), |triple (haar D) f g h u - Q u| ≤ (√↑((4 * D ^ 2).choose (ℓ + 1)))⁻¹
+@binomialProposition4 : ∀ {D ℓ : ℕ} {B : Type} [inst : Fintype B] [inst_1 : DecidableEq B]
+  [inst_2 : MeasurableSpace (Finset B)] [inst_3 : MeasurableSingletonClass (Finset B)] (e : Encoding (G D) B),
+  16 ≤ 4 * D ^ 2 →
+    1 ≤ ℓ →
+      3 * (ℓ + 1) ≤ 4 * D ^ 2 →
+        ∀ (p : MvPolynomial B ℝ) {t : ℕ},
+          p.totalDegree ≤ t →
+            ∀ {M : ℝ},
+              (∀ (x : Finset B), x.card ≤ t → |cubeEval p x| ≤ M) →
+                ∃ Q ∈ coords D ℓ,
+                  ∀ (u : G D),
+                    |(e.A (haar D) u) (cubeEval p) - Q u| ≤
+                      M * (1 + 2 * ↑(Fintype.card B)) ^ t * (√↑((4 * D ^ 2).choose (ℓ + 1)))⁻¹
+@dimensionGap : ∀ {D ℓ : ℕ}, 16 ≤ 4 * D ^ 2 → 1 ≤ ℓ → ℓ ^ 4 ≤ 4 * D ^ 2 → GapAt D ℓ
+@cutoffGap : ∀ {D : ℕ}, 2 ^ 32 ≤ D → GapAt D (cutoff D)
+@threeFactorsSU : ∀ {D ℓ : ℕ},
+  16 ≤ 4 * D ^ 2 →
+    1 ≤ ℓ →
+      ℓ ^ 4 ≤ 4 * D ^ 2 →
+        ∀ {f g h : G D → ℝ},
+          UnitObs f →
+            UnitObs g →
+              UnitObs h → ∃ Q ∈ coords D ℓ, ∀ (u : G D), |triple (haar D) f g h u - Q u| ≤ groupSize D ^ (-↑ℓ / 16)
+@proposition4SU : ∀ {D ℓ : ℕ} {B : Type} [inst : Fintype B] [inst_1 : DecidableEq B]
+  [inst_2 : MeasurableSpace (Finset B)] [inst_3 : MeasurableSingletonClass (Finset B)] (e : Encoding (G D) B),
+  16 ≤ 4 * D ^ 2 →
+    1 ≤ ℓ →
+      ℓ ^ 4 ≤ 4 * D ^ 2 →
+        ∀ (p : MvPolynomial B ℝ) {t : ℕ},
+          p.totalDegree ≤ t →
+            ∀ {M : ℝ},
+              (∀ (x : Finset B), x.card ≤ t → |cubeEval p x| ≤ M) →
+                ∃ Q ∈ coords D ℓ,
+                  ∀ (u : G D),
+                    |(e.A (haar D) u) (cubeEval p) - Q u| ≤
+                      M * (1 + 2 * ↑(Fintype.card B)) ^ t * groupSize D ^ (-↑ℓ / 16)
+@labelsSU : ∀ {D : ℕ} {B : Type} [inst : Fintype B] [inst_1 : DecidableEq B] [inst_2 : MeasurableSpace (Finset B)]
+  [inst_3 : MeasurableSingletonClass (Finset B)] (e : Encoding (G D) B),
+  2 ^ 32 ≤ D →
+    ∀ (a b : Fin D) (t : ℕ), Labels t (4 * cutoff D) (radius D) (yesLaw e (haar D) a b) (noLaw e (haar D)) (maxLabel D)
+@queryBounds : ∀ {D : ℕ} {B : Type} [inst : Fintype B] [inst_1 : DecidableEq B] [inst_2 : MeasurableSpace (Finset B)]
+  [inst_3 : MeasurableSingletonClass (Finset B)] (e : Encoding (G D) B) {v : Finset B → ℝ},
+  2 ^ 32 ≤ D →
+    Verifier e v →
+      ∀ (a b : Fin D),
+        ProbOn (Yes v) (yesLaw e (haar D) a b) ∧
+          (∀ (d : ℕ), 4 ≤ d → d ≤ maxLabel D → ProbOn (No v) (noLaw e (haar D) d)) ∧
+            (∀ (x : Fin D → Finset B), OrYes (Yes v) (No v) x → ¬OrNo (No v) x) ∧
+              Conclusions (Fin D) (depthAt B D) (Yes v) (No v) (yesLaw e (haar D) a b)
+@[reducible] def Oracle.Neg.Bits : ℕ → Type → Type :=
+fun D T => Fin 3 × T ⊕ Fin D
+def Oracle.Neg.getTable : {D : ℕ} →
+  {T : Type} → [inst : Fintype T] → [inst : DecidableEq T] → Fin 3 → Finset (Bits D T) → Finset T :=
+fun {D} {T} [Fintype T] [DecidableEq T] i x => Finset.filter (fun t => Sum.inl (i, t) ∈ x) Finset.univ
+def Oracle.Neg.sqMass : {ι : Type} → [inst : Fintype ι] → (ι → ℂ) → ℝ :=
+fun {ι} [Fintype ι] v => ∑ i : ι, Complex.normSq (v i)
+structure Oracle.Neg.Layer : (ι W : Type) → [inst : Fintype ι] → [inst : Fintype W] → Type
+number of parameters: 4
+constructor:
+Oracle.Neg.Layer.mk : {ι W : Type} →
+  [inst : Fintype ι] →
+    [inst_1 : Fintype W] →
+      (slice : W → Matrix ι ι ℂ) → (∀ (v : ι → ℂ), ∑ j : W, sqMass ((slice j).mulVec v) = sqMass v) → Layer ι W
+fields:
+slice : W → Matrix ι ι ℂ
+norm : ∀ (v : ι → ℂ), ∑ j : W, sqMass ((self.slice j).mulVec v) = sqMass v
+def Oracle.Neg.Layer.pull : {ι W : Type} →
+  [inst : Fintype ι] → [inst_1 : Fintype W] → Layer ι W → ((ι → ℂ) → ℝ) → (ι → ℂ) → ℝ :=
+fun {ι W} [Fintype ι] [Fintype W] L f x => ∑ j : W, f ((L.slice j).mulVec x)
+def Oracle.Neg.Layer.Close : {ι W : Type} → [inst : Fintype ι] → [inst_1 : Fintype W] → Layer ι W → Layer ι W → Prop :=
+fun {ι W} [Fintype ι] [Fintype W] L K =>
+  ∀ (x : ι → ℂ), ∑ j : W, sqMass ((L.slice j).mulVec x - (K.slice j).mulVec x) ≤ (1 / 128) ^ 2 * sqMass x
+structure Oracle.Neg.TestEffect : {ι : Type} → [inst : Fintype ι] → ((ι → ℂ) → ℝ) → Prop
+number of parameters: 3
+constructor:
+Oracle.Neg.TestEffect.mk : ∀ {ι : Type} [inst : Fintype ι] {f : (ι → ℂ) → ℝ},
+  Continuous f →
+    (∀ (x : ι → ℂ), 0 ≤ f x ∧ f x ≤ sqMass x) →
+      (∀ (x y : ι → ℂ), |f x - f y| ≤ (sqMass x + sqMass y) / 256 + 128 * sqMass (x - y)) → TestEffect f
+fields:
+cont : Continuous f
+range : ∀ (x : ι → ℂ), 0 ≤ f x ∧ f x ≤ sqMass x
+variation : ∀ (x y : ι → ℂ), |f x - f y| ≤ (sqMass x + sqMass y) / 256 + 128 * sqMass (x - y)
+@[reducible] def Oracle.Neg.TableUnitary : ℕ → Type → (W : Type) → [inst : Fintype W] → [inst : DecidableEq W] → Type :=
+fun D T W [Fintype W] [DecidableEq W] => Finset T → ↥(Matrix.unitaryGroup (Index D × W) ℂ)
+def Oracle.Neg.appendZero : {ι W : Type} → [inst : DecidableEq ι] → [inst : DecidableEq W] → W → Matrix (ι × W) ι ℂ :=
+fun {ι W} [DecidableEq ι] [DecidableEq W] o => Matrix.of fun i j => if i.2 = o then 1 i.1 j else 0
+def Oracle.Neg.actualLayer : {ι W : Type} →
+  [inst : Fintype ι] →
+    [inst_1 : DecidableEq ι] →
+      [inst_2 : Fintype W] → [inst_3 : DecidableEq W] → W → ↥(Matrix.unitaryGroup (ι × W) ℂ) → Layer ι W :=
+fun {ι W} [Fintype ι] [DecidableEq ι] [Fintype W] [DecidableEq W] o C => fromIso (↑C * appendZero o) ⋯
+def Oracle.Neg.idealLayer : {ι W : Type} →
+  [inst : Fintype ι] →
+    [inst_1 : DecidableEq ι] →
+      [inst_2 : Fintype W] → [inst_3 : DecidableEq W] → W → ↥(Matrix.unitaryGroup ι ℂ) → Layer ι W :=
+fun {ι W} [Fintype ι] [DecidableEq ι] [Fintype W] [DecidableEq W] o A => fromIso (appendZero o * ↑A) ⋯
+def Oracle.Neg.synthesisError : {ι W : Type} →
+  [inst : Fintype ι] →
+    [inst_1 : DecidableEq ι] →
+      [inst_2 : Fintype W] →
+        [inst_3 : DecidableEq W] → W → ↥(Matrix.unitaryGroup (ι × W) ℂ) → ↥(Matrix.unitaryGroup ι ℂ) → ℝ :=
+fun {ι W} [Fintype ι] [DecidableEq ι] [Fintype W] [DecidableEq W] o C A =>
+  ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin (↑C * appendZero o - appendZero o * ↑A))‖
+def Oracle.Neg.Covers : {D : ℕ} →
+  {W T : Type} → [inst : Fintype W] → [inst_1 : DecidableEq W] → W → TableUnitary D T W → Prop :=
+fun {D} {W T} [Fintype W] [DecidableEq W] o C => ∀ (A : G D), ∃ t, synthesisError o (C t) ↑A ≤ 1 / 128
+def Oracle.Neg.sequenceScore : {D : ℕ} →
+  {W : Type} → [inst : Fintype W] → Layer (Index D) W → Layer (Index D) W → Layer (Index D) W → (Index D → ℂ) → ℝ :=
+fun {D} {W} [Fintype W] a b c => c.pull (b.pull (a.pull minusScore))
+def Oracle.Neg.experiment : {D : ℕ} →
+  {W T : Type} →
+    [inst : Fintype W] →
+      [inst_1 : DecidableEq W] →
+        W → TableUnitary D T W → [inst : Fintype T] → [inst : DecidableEq T] → Test D (Bits D T) :=
+fun {D} {W T} [Fintype W] [DecidableEq W] o C [Fintype T] [DecidableEq T] a b c p =>
+  sequenceScore (slotLayer o C 0 a) (slotLayer o C 1 b) (slotLayer o C 2 c) (prepareKet p)
+def Oracle.Neg.prepareKet : {D : ℕ} → ProofPair D → Index D → ℂ :=
+fun {D} p x => if x.2 = true then 0 else splitKet (↑p.1) (↑p.2) x.1.1 / ↑√2
+def Oracle.Neg.minusKet : {D : ℕ} → (Index D → ℂ) → (Fin D × Fin D) × Bool → ℂ :=
+fun {D} v x => (v ((x.1, false), x.2) - v ((x.1, true), x.2)) / ↑√2
+def Oracle.Neg.passRate : {D : ℕ} → {T : Type} → [inst : DecidableEq T] → Finset (Bits D T) → ℝ :=
+fun {D} {T} [DecidableEq T] x => ↑(Finset.filter (fun i => Sum.inr i ∈ x) Finset.univ).card / ↑D
+def Oracle.Neg.score : {D : ℕ} →
+  {W T : Type} →
+    [inst : Fintype W] →
+      [inst_1 : DecidableEq W] →
+        [inst_2 : Fintype T] →
+          [inst_3 : DecidableEq T] → W → TableUnitary D T W → Finset (Bits D T) → ProofPair D → ℝ :=
+fun {D} {W T} [Fintype W] [DecidableEq W] [Fintype T] [DecidableEq T] o C x p =>
+  passRate x * (3 / 4) *
+    sequenceScore (actualLayer o (C (getTable 0 x))) (actualLayer o (C (getTable 1 x)))
+      (actualLayer o (C (getTable 2 x))) (prepareKet p)
+def Oracle.Neg.value : {D : ℕ} →
+  {W T : Type} →
+    [inst : Fintype W] →
+      [inst_1 : DecidableEq W] →
+        [inst_2 : Fintype T] → [inst_3 : DecidableEq T] → W → TableUnitary D T W → Finset (Bits D T) → ℝ :=
+fun {D} {W T} [Fintype W] [DecidableEq W] [Fintype T] [DecidableEq T] o C x => sSup (Set.range (score o C x))
+@[reducible] def Oracle.Neg.DensityState : ℕ → Type :=
+fun D => { ρ // ρ.PosSemidef ∧ ρ.trace = 1 }
+def Oracle.Neg.tensorState : {D : ℕ} → DensityState D → DensityState D → ProjectorMatrix D :=
+fun {D} ρ σ => Matrix.of fun i j => ↑ρ i.1 j.1 * ↑σ i.2 j.2
+def Oracle.Neg.BlockBounds : {D : ℕ} →
+  {T : Type} → [inst : Fintype T] → [inst : DecidableEq T] → ℕ → (Finset (Bits D T) → ℝ) → Prop :=
+fun {D} {T} [Fintype T] [DecidableEq T] q v =>
+  ∃ η,
+    ProbOn (Yes v) η ∧
+      (∃ ν, ProbOn (No v) ν) ∧
+        (∀ (x : Fin D → Finset (Bits D T)), OrYes (Yes v) (No v) x → ¬OrNo (No v) x) ∧
+          Conclusions (Fin D) q (Yes v) (No v) η
+@[reducible] def Oracle.Neg.Grid : ℕ → Type :=
+fun D => Index D × Index D × Bool × Fin (1024 * (4 * D ^ 2) + 1)
+def Oracle.Neg.gridCode : {D : ℕ} → G D → Finset (Grid D) :=
+fun {D} A =>
+  Finset.filter
+    (fun p =>
+      ↑↑p.2.2.2 ≤
+        ((if p.2.2.1 = true then (entry A p.1 p.2.1).im else (entry A p.1 p.2.1).re) + 1) * (512 * ↑(4 * D ^ 2)))
+    Finset.univ
+def Oracle.Neg.representative : {D : ℕ} → Finset (Grid D) → G D :=
+fun {D} t => if h : ∃ A, gridCode A = t then h.choose else 1
+def Oracle.Neg.gridDecoder : (D : ℕ) → TableUnitary D (Grid D) Unit :=
+fun D t => withUnit (representative t)
+@prepare_mass : ∀ {D : ℕ} (p : ProofPair D), sqMass (prepareKet p) = 1
+@minus_ideal : ∀ {D : ℕ} (A : G D) (p : ProofPair D), sqMass (minusKet ((↑↑A).mulVec (prepareKet p))) = idealMinus A p
+@mass_diff : ∀ {ι : Type} [inst : Fintype ι] (x y : ι → ℂ),
+  |sqMass x - sqMass y| ≤ (sqMass x + sqMass y) / 256 + 128 * sqMass (x - y)
+@Layer.Close.replace : ∀ {ι W : Type} [inst : Fintype ι] [inst_1 : Fintype W] {f : (ι → ℂ) → ℝ} {L K : Layer ι W},
+  L.Close K → TestEffect f → ProbClose (L.pull f) (K.pull f)
+@ProbClose.pull : ∀ {ι W : Type} [inst : Fintype ι] [inst_1 : Fintype W] {f g : (ι → ℂ) → ℝ},
+  ProbClose f g → ∀ (L : Layer ι W), ProbClose (L.pull f) (L.pull g)
+@error_iff : ∀ {ι κ : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] [inst_2 : Fintype κ] (M : Matrix κ ι ℂ),
+  ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin M)‖ ≤ 1 / 128 ↔
+    ∀ (v : ι → ℂ), sqMass (M.mulVec v) ≤ (1 / 128) ^ 2 * sqMass v
+@synthesis_iff : ∀ {ι W : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] [inst_2 : Fintype W]
+  [inst_3 : DecidableEq W] (o : W) (C : ↥(Matrix.unitaryGroup (ι × W) ℂ)) (A : ↥(Matrix.unitaryGroup ι ℂ)),
+  synthesisError o C A ≤ 1 / 128 ↔ (actualLayer o C).Close (idealLayer o A)
+@good_closed : ∀ {D : ℕ} {W T : Type} [inst : Fintype W] [inst_1 : DecidableEq W] (o : W) (C : TableUnitary D T W)
+  (t : Finset T), IsClosed (goodTables o C t)
+@select_code : ∀ {D : ℕ} {W T : Type} [inst : Fintype W] [inst_1 : DecidableEq W] (o : W) (C : TableUnitary D T W)
+  [inst_2 : Fintype T],
+  Covers o C →
+    ∃ code,
+      (∀ (s : Finset T), MeasurableSet (code ⁻¹' {s})) ∧
+        ∀ (A : G D), (actualLayer o (C (code A))).Close (idealLayer o ↑A)
+@sequence_ideal : ∀ {D : ℕ} {W : Type} [inst : Fintype W] [inst_1 : DecidableEq W] (o : W) (A B E : G D)
+  (p : ProofPair D),
+  sequenceScore (idealLayer o ↑A) (idealLayer o ↑B) (idealLayer o ↑E) (prepareKet p) = idealMinus (A * B * E) p
+@experiment_trial : ∀ {D : ℕ} {W T : Type} [inst : Fintype W] [inst_1 : DecidableEq W] (o : W) (C : TableUnitary D T W)
+  [inst_2 : Fintype T] [inst_3 : DecidableEq T] [inst_4 : MeasurableSpace (Finset (Bits D T))] (code : G D → Finset T)
+  (hc : ∀ (s : Finset T), MeasurableSet (code ⁻¹' {s})),
+  (∀ (A : G D), (actualLayer o (C (code A))).Close (idealLayer o ↑A)) → Trial (layout D code hc) (experiment o C)
+@pair_maximum : ∀ {D : ℕ}, 0 < D → ∀ (f : ProofPair D → ℝ), Continuous f → ∃ v, IsGreatest (Set.range f) v
+@born_linear : ∀ {D : ℕ} {W : Type} [inst : Fintype W] (A B C : Layer (Index D) W) (r : ℝ),
+  ∃ L,
+    ∀ (p : ProofPair D),
+      L (Matrix.vecMulVec (splitKet ↑p.1 ↑p.2) (star (splitKet ↑p.1 ↑p.2))) =
+        r * C.pull (B.pull (A.pull fun v => sqMass (minusKet v))) (prepareKet p)
+@density_spectral : ∀ {D : ℕ} (ρ : DensityState D),
+  ∃ p w,
+    (∀ (i : Fin D), 0 ≤ w i) ∧
+      ∑ i : Fin D, w i = 1 ∧
+        (∀ (i : Fin D), (↑ρ).mulVec ↑(p i) = w i • ↑(p i)) ∧ ↑ρ = ∑ i : Fin D, w i • ↑(pureDensity (p i))
+@density_maximum : ∀ {D : ℕ} (L : ProjectorMatrix D →ₗ[ℝ] ℝ) (f : ProofPair D → ℝ),
+  (∀ (p : ProofPair D), L (Matrix.vecMulVec (splitKet ↑p.1 ↑p.2) (star (splitKet ↑p.1 ↑p.2))) = f p) →
+    ∀ {v : ℝ}, IsGreatest (Set.range f) v → IsGreatest (Set.range fun p => L (tensorState p.1 p.2)) v
+@score_max : ∀ {D : ℕ} {W T : Type} [inst : Fintype W] [inst_1 : DecidableEq W] [inst_2 : Fintype T]
+  [inst_3 : DecidableEq T] (o : W) (C : TableUnitary D T W),
+  0 < D → ∀ (x : Finset (Bits D T)), IsGreatest (Set.range (score o C x)) (value o C x)
+@score_range : ∀ {D : ℕ} {W T : Type} [inst : Fintype W] [inst_1 : DecidableEq W] [inst_2 : Fintype T]
+  [inst_3 : DecidableEq T] (o : W) (C : TableUnitary D T W),
+  0 < D → ∀ (x : Finset (Bits D T)) (p : ProofPair D), 0 ≤ score o C x p ∧ score o C x p ≤ 3 / 4
+@score_eq : ∀ {D : ℕ} {W T : Type} [inst : Fintype W] [inst_1 : DecidableEq W] [inst_2 : Fintype T]
+  [inst_3 : DecidableEq T] (o : W) (C : TableUnitary D T W) [inst_4 : MeasurableSpace (Finset (Bits D T))]
+  (code : G D → Finset T) (hc : ∀ (s : Finset T), MeasurableSet (code ⁻¹' {s})) (x : Finset (Bits D T)),
+  acceptPair (layout D code hc) (experiment o C) x = score o C x
+@score_density : ∀ {D : ℕ} {W T : Type} [inst : Fintype W] [inst_1 : DecidableEq W] [inst_2 : Fintype T]
+  [inst_3 : DecidableEq T] (o : W) (C : TableUnitary D T W),
+  0 < D →
+    ∀ (x : Finset (Bits D T)),
+      ∃ L,
+        (∀ (p : ProofPair D), L (Matrix.vecMulVec (splitKet ↑p.1 ↑p.2) (star (splitKet ↑p.1 ↑p.2))) = score o C x p) ∧
+          IsGreatest (Set.range fun p => L (tensorState p.1 p.2)) (value o C x)
+@realizes : ∀ {D : ℕ} {W T : Type} [inst : Fintype W] [inst_1 : DecidableEq W] [inst_2 : Fintype T]
+  [inst_3 : DecidableEq T] (o : W) (C : TableUnitary D T W) [inst_4 : MeasurableSpace (Finset (Bits D T))],
+  0 < D →
+    Covers o C →
+      ∃ code, ∃ (hc : ∀ (s : Finset T), MeasurableSet (code ⁻¹' {s})), Verifier (layout D code hc) (value o C)
+@tableBounds : ∀ {D : ℕ} {W T : Type} [inst : Fintype W] [inst_1 : DecidableEq W] [inst_2 : Fintype T]
+  [inst_3 : DecidableEq T] (o : W) (C : TableUnitary D T W),
+  2 ^ 32 ≤ D → Covers o C → BlockBounds (depthAt (Bits D T) D) (value o C)
+eventualBounds : ∀ (c k : ℕ),
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ (s q : ℕ),
+      s ≤ c * (n + 1) ^ k →
+        q ≤ c * (n + 1) ^ k →
+          ∀ (U : Type) [inst : Fintype U] [inst_1 : DecidableEq U] (o : U) (C : TableUnitary (2 ^ n) (Fin (2 ^ s)) U),
+            Covers o C → BlockBounds q (value o C)
+@bounds_by_width : ∀ {W : Type} [inst : Fintype W] [inst_1 : DecidableEq W] (n s d q : ℕ),
+  32 ≤ n →
+    s + n + 4 ≤ (2 * n + 2) * d →
+      (2048 * d * q) ^ 4 ≤ 2 ^ n →
+        ∀ (o : W) (C : TableUnitary (2 ^ n) (Fin (2 ^ s)) W), Covers o C → BlockBounds q (value o C)
+@grid_close : ∀ {D : ℕ},
+  0 < D →
+    ∀ (A B : G D),
+      gridCode A = gridCode B → ∀ (i j : Index D), ‖entry A i j - entry B i j‖ ≤ 1 / (128 * ↑(Fintype.card (Index D)))
+@entry_synthesis : ∀ {D : ℕ},
+  0 < D →
+    ∀ (A B : G D),
+      (∀ (i j : Index D), ‖entry A i j - entry B i j‖ ≤ 1 / (128 * ↑(Fintype.card (Index D)))) →
+        synthesisError () (withUnit A) ↑B ≤ 1 / 128
+@grid_covers : ∀ {D : ℕ}, 0 < D → Covers () (gridDecoder D)
+@grid_bounds : ∀ {D : ℕ}, 2 ^ 32 ≤ D → BlockBounds (depthAt (Bits D (Grid D)) D) (value () (gridDecoder D))
+grid_exponential : ∀ (n : ℕ), 52 ≤ n → BlockBounds (2 ^ (n / 4 - 13)) (value () (gridDecoder (2 ^ n)))
+grid_eventual : ∀ (c k : ℕ), ∀ᶠ (n : ℕ) in Filter.atTop, BlockBounds (c * (n + 1) ^ k) (value () (gridDecoder (2 ^ n)))
+@[reducible] def Oracle.Neg.IndexedState : ℕ → Type :=
+fun D => { ρ // Matrix.PosSemidef ρ ∧ Matrix.trace ρ = 1 }
+def Oracle.Neg.indexBlock : {D : ℕ} → IndexedState D → Fin D → Matrix (Fin D) (Fin D) ℂ :=
+fun {D} ρ i => Matrix.submatrix (↑ρ) (Prod.mk i) (Prod.mk i)
+def Oracle.Neg.outcome : {D : ℕ} → IndexedState D → Fin D → ℝ :=
+fun {D} ρ i => (indexBlock ρ i).trace.re
+def Oracle.Neg.residual : {D : ℕ} → IndexedState D → Fin D → DensityState D :=
+fun {D} ρ i => if h : outcome ρ i = 0 then pureDensity ⟨basis i, ⋯⟩ else ⟨(outcome ρ i)⁻¹ • indexBlock ρ i, ⋯⟩
+@[reducible] def Oracle.Neg.Measurement : ℕ → Type → Type :=
+fun D T => Finset (Bits D T) → ProjectorMatrix D →ₗ[ℝ] ℝ
+def Oracle.Neg.Agrees : {D : ℕ} →
+  {W T : Type} →
+    [inst : Fintype W] →
+      [inst_1 : DecidableEq W] →
+        [inst_2 : Fintype T] → [inst_3 : DecidableEq T] → W → TableUnitary D T W → Measurement D T → Prop :=
+fun {D} {W T} [Fintype W] [DecidableEq W] [Fintype T] [DecidableEq T] o C L =>
+  ∀ (x : Finset (Bits D T)) (p : ProofPair D),
+    (L x) (Matrix.vecMulVec (splitKet ↑p.1 ↑p.2) (star (splitKet ↑p.1 ↑p.2))) = score o C x p
+def Oracle.Neg.orScore : {D : ℕ} →
+  {T : Type} → Measurement D T → (Fin D → Finset (Bits D T)) → IndexedState D → IndexedState D → ℝ :=
+fun {D} {T} L x ρ σ =>
+  ∑ i : Fin D, outcome ρ i * outcome σ i * (L (x i)) (tensorState (Neg.residual ρ i) (Neg.residual σ i))
+def Oracle.Neg.ProtocolBounds : {D : ℕ} →
+  {W T : Type} →
+    [inst : Fintype W] →
+      [inst_1 : DecidableEq W] → [inst_2 : Fintype T] → [inst_3 : DecidableEq T] → W → TableUnitary D T W → ℕ → Prop :=
+fun {D} {W T} [Fintype W] [DecidableEq W] [Fintype T] [DecidableEq T] o C q =>
+  BlockBounds q (value o C) ∧
+    ∃ L,
+      Agrees o C L ∧
+        ∀ (x : Fin D → Finset (Bits D T)),
+          (∀ (ρ σ : IndexedState D), 0 ≤ orScore L x ρ σ ∧ orScore L x ρ σ ≤ 3 / 4) ∧
+            (OrYes (Yes (value o C)) (No (value o C)) x → ∃ ρ σ, 2 / 3 ≤ orScore L x ρ σ) ∧
+              (OrNo (No (value o C)) x → ∀ (ρ σ : IndexedState D), orScore L x ρ σ ≤ 1 / 3)
+@outcome_sum : ∀ {D : ℕ} (ρ : IndexedState D), ∑ i : Fin D, outcome ρ i = 1
+@outcome_smul_residual : ∀ {D : ℕ} (ρ : IndexedState D) (i : Fin D), outcome ρ i • ↑(Neg.residual ρ i) = indexBlock ρ i
+@honest_index : ∀ {D : ℕ} (i : Fin D) (p : Witness D),
+  ∃ ρ, (∀ (j : Fin D), outcome ρ j = if j = i then 1 else 0) ∧ Neg.residual ρ i = pureDensity p
+@has_measurement : ∀ {D : ℕ} {W T : Type} [inst : Fintype W] [inst_1 : DecidableEq W] [inst_2 : Fintype T]
+  [inst_3 : DecidableEq T] (o : W) (C : TableUnitary D T W), ∃ L, Agrees o C L
+@Agrees.mixed : ∀ {D : ℕ} {W T : Type} [inst : Fintype W] [inst_1 : DecidableEq W] [inst_2 : Fintype T]
+  [inst_3 : DecidableEq T] {o : W} {C : TableUnitary D T W} {L : Measurement D T},
+  Agrees o C L →
+    0 < D →
+      ∀ (x : Finset (Bits D T)) (ρ σ : DensityState D),
+        0 ≤ (L x) (tensorState ρ σ) ∧ (L x) (tensorState ρ σ) ≤ value o C x
+@orScore_blocks : ∀ {D : ℕ} {T : Type} (L : Measurement D T) (x : Fin D → Finset (Bits D T)) (ρ σ : IndexedState D),
+  orScore L x ρ σ = ∑ i : Fin D, (L (x i)) (Matrix.of fun a b => indexBlock ρ i a.1 b.1 * indexBlock σ i a.2 b.2)
+@Agrees.or_bound : ∀ {D : ℕ} {W T : Type} [inst : Fintype W] [inst_1 : DecidableEq W] [inst_2 : Fintype T]
+  [inst_3 : DecidableEq T] {o : W} {C : TableUnitary D T W} {L : Measurement D T},
+  Agrees o C L →
+    0 < D →
+      ∀ (x : Fin D → Finset (Bits D T)) {r : ℝ},
+        0 ≤ r →
+          (∀ (i : Fin D), value o C (x i) ≤ r) → ∀ (ρ σ : IndexedState D), 0 ≤ orScore L x ρ σ ∧ orScore L x ρ σ ≤ r
+@Agrees.honest : ∀ {D : ℕ} {W T : Type} [inst : Fintype W] [inst_1 : DecidableEq W] [inst_2 : Fintype T]
+  [inst_3 : DecidableEq T] {o : W} {C : TableUnitary D T W} {L : Measurement D T},
+  Agrees o C L → 0 < D → ∀ (x : Fin D → Finset (Bits D T)) (i : Fin D), ∃ ρ σ, orScore L x ρ σ = value o C (x i)
+@protocol_of_bounds : ∀ {D : ℕ} {W T : Type} [inst : Fintype W] [inst_1 : DecidableEq W] [inst_2 : Fintype T]
+  [inst_3 : DecidableEq T] {o : W} {C : TableUnitary D T W},
+  0 < D → ∀ {q : ℕ}, BlockBounds q (value o C) → ProtocolBounds o C q
+@tableProtocol : ∀ {D : ℕ} {W T : Type} [inst : Fintype W] [inst_1 : DecidableEq W] [inst_2 : Fintype T]
+  [inst_3 : DecidableEq T] {o : W} {C : TableUnitary D T W},
+  2 ^ 32 ≤ D → Covers o C → ProtocolBounds o C (depthAt (Bits D T) D)
+uniformProtocol : ∀ (c k : ℕ),
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ (s q : ℕ),
+      s ≤ c * (n + 1) ^ k →
+        q ≤ c * (n + 1) ^ k →
+          ∀ (U : Type) [inst : Fintype U] [inst_1 : DecidableEq U] (o : U) (C : TableUnitary (2 ^ n) (Fin (2 ^ s)) U),
+            Covers o C → ProtocolBounds o C q
+gridProtocol : ∀ (n : ℕ), 52 ≤ n → ProtocolBounds () (gridDecoder (2 ^ n)) (2 ^ (n / 4 - 13))

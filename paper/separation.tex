@@ -1,0 +1,723 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.05in,top=1.02in,bottom=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype,xcolor}
+\definecolor{ink}{HTML}{123D54}
+\definecolor{link}{HTML}{075D70}
+\usepackage[colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
+  pdftitle={A classical oracle separating QMA(2) from PP}]{hyperref}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\pagestyle{plain}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1pt}
+\setlength{\emergencystretch}{1.2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\UU}{\mathrm{U}}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\QMA}{\mathsf{QMA}}
+\newcommand{\SBQP}{\mathsf{SBQP}}
+\newcommand{\YES}{\mathsf{Y}}
+\newcommand{\NO}{\mathsf{N}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\diag}{\operatorname{diag}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ink} A classical oracle separating $\boldsymbol{\QMA(2)}$ from $\boldsymbol{\mathsf{PP}}$\par}
+\vspace{8pt}
+{\small Research manuscript \quad $\cdot$ \quad December 2026}
+\end{center}
+\begin{abstract}
+We construct a decidable Boolean oracle relative to which two unentangled quantum proofs can verify a unary language outside $\mathsf{PP}$, and hence outside $\SBQP$. The main difficulty is that a Boolean description of a unitary may reveal the answer in a single bit. We choose three random matrices with prescribed product and encode each factor separately. Averaging over the factorization turns a monomial in the table bits into a triple convolution on $\SU(N)$. A uniform approximation to this convolution, together with a bound on the coefficients of the Boolean polynomial, transfers a one-sided lower bound from matrices to bits. Applied to the antisymmetric subspaces of Bostanci et al.\ and followed by OR composition, this gives a Boolean promise problem with an $O(n)$-query verifier using two unentangled $2n$-qubit proofs and threshold degree $\Omega(2^{n/4}/(n\log(n+1)))$.
+\end{abstract}
+
+\section{Introduction}
+
+How much does a quantum verifier gain from the guarantee that two proofs are unentangled? One way to use this guarantee is to project the joint state onto a subspace. If the subspace contains a product vector, the provers can pass with certainty. If every product vector has small overlap with the subspace, even optimal provers rarely pass. Bostanci et al.~\cite[p.~3 and Sections~4--5]{BGH} used such a reflection to separate $\QMA(2)$ from $\QMA$ relative to a quantum oracle. Their lower bound also separates $\QMA(2)$ from $\SBQP$ in that model. An $\SBQP$ algorithm need only distinguish acceptance probabilities at least $2\theta$ from those at most $\theta$, where $\theta$ can be exponentially small.
+
+For a classical oracle, Grewal, Mutreja and Tomer~\cite[p.~3]{GMT} separated $\QMA(2)$ from $\QMA$. They observed that their problem lies in $\SBQP$ and asked whether a classical oracle can separate $\QMA(2)$ from $\SBQP$. We prove a stronger separation. A classical oracle here is a Boolean function $A$, queried by a quantum circuit through the map $\ket{u,z}\mapsto\ket{u,z\oplus A(u)}$.
+
+\begin{theorem}\label{thm:main}
+There are a decidable classical Boolean oracle $A$ and a language $L\subseteq 0^*$ such that
+\[
+             L\in\QMA(2)^A\setminus\mathsf{PP}^A
+             \qquad\text{and hence}\qquad L\notin\SBQP^A .
+\]
+\end{theorem}
+
+Taking the total promise with \textsc{yes} set $L$ and \textsc{no} set $\{0,1\}^*\setminus L$ answers the question of Grewal, Mutreja and Tomer. We first transfer a multiplicative lower bound to Boolean queries. We then use a feature of two-proof verification to rule out even a sign test.
+
+\paragraph{What a Boolean description reveals.}
+OpenAI~\cite{OAI} showed how a fixed quantum circuit can implement any unitary to constant accuracy by querying a suitable Boolean table. Appendix~\ref{app:synthesis} proves the version we need, with the linear query bound of Berry, Rawat, Simon and Low~\cite{BRSL}. The difficulty lies in the lower bound. The polynomial method bounds the degree in table bits, while the lower bound of Bostanci et al.\ concerns degree in matrix entries. A single bit can be an arbitrarily complicated function of those entries. A compiler could even store the answer in an unused bit.
+
+For a target $U\in\SU(N)$ we draw independent Haar matrices $X,Y$ and give a separate description of each of
+\[
+                  X,\qquad Y,\qquad Z=Y^{-1}X^{-1}U .
+\]
+The verifier applies the operations in reverse order. A monomial in the bits now splits into $f(X)g(Y)h(Z)$ for three bounded functions. Its average is a convolution evaluated at $U$. The product-mixing method on compact groups~\cite{EKLM} bounds the contribution from high-dimensional representations. The third factor turns an $L^2$ bound into a pointwise estimate, which matters because the target reflections can form a Haar-null set. Arunachalam, Girish and Lifshitz~\cite[Definition~1.1]{AGL} study a related communication problem involving a product of four special unitary matrices.
+
+To sum these estimates over monomials we need control of their coefficients. The verifier checks a random auxiliary bit, making every string of small Hamming weight a \textsc{no} instance. For a polynomial of degree at most the radius of the ball, these values determine every coefficient of its unique multilinear representative on the Boolean cube. Proposition~\ref{prop:transfer} therefore estimates the error on the scale of the polynomial's own values on \textsc{no} instances. Combining this transfer with the subspace construction in Section~\ref{sec:unitary} gives the one-block bound of Theorem~\ref{thm:one}.
+
+\paragraph{From a multiplicative gap to a sign.}
+A $\mathsf{PP}$ computation may have arbitrarily different margins on different inputs. We use the relation between one-sided approximation and the threshold degree of OR~\cite{She}. The provers can specify a common block and certify it, even among exponentially many blocks. In Section~\ref{sec:oracle} we construct distributions on the two sides of this OR with identical low-order moments. This rules out a low-degree sign test and lets us diagonalize against all polynomial-time majority machines.
+
+\section{From Boolean tables to matrix polynomials}\label{sec:transfer}
+
+Let $G=\SU(N)$ have Haar probability measure. Write $\mathcal P_\ell$ for the complex span of the restrictions to $G$ of monomials of total degree at most $\ell$ in $U_{ij}$ and $\overline{U_{ij}}$. For a real-valued approximation we may take the real part. In the main text we use natural logarithms except in bit counts.
+
+\subsection{How three factors control the degree}
+
+We record a dimension estimate in the range we need. See~\cite[Section~6.8, Lemmas~6.19--6.21]{EKLM} for stronger bounds. The proof below uses only the highest weight classification and Weyl's dimension formula.
+
+\begin{lemma}\label{lem:dim}
+For sufficiently large $N$ and integers $1\le \ell\le N^{1/4}$, every finite-dimensional continuous irreducible complex representation of $G$ whose matrix coefficients are not contained in $\mathcal P_\ell$ has dimension at least $N^{\ell/8}$.
+\end{lemma}
+\begin{proof}
+Let $a_1,\ldots,a_{N-1}$ be its nonnegative integral Dynkin labels and put
+$s=\sum_{i=1}^{N-1}\min(i,N-i)a_i$.
+The representation occurs in the tensor product of $a_i$ copies of $\bigwedge^i\C^N$ for each $i$, by taking the highest weight summand. On $G$ the latter exterior power is dual to $\bigwedge^{N-i}\C^N$. Its coefficients therefore have degree at most $\min(i,N-i)$, so we need only consider $s>\ell$.
+
+Put $b_{pq}=\sum_{p\le i<q}a_i$. For the dimension $d$, Weyl's formula and $\log(1+x)\ge x/(1+x)$ give
+\[
+ \log d=\sum_{p<q}\log\left(1+\frac{b_{pq}}{q-p}\right)
+ \ \ge\ \sum_{p<q}\frac{b_{pq}}{q-p+b_{pq}}
+ \ \ge\ \frac{\sum_i i(N-i)a_i}{N+s}
+ \ \ge\ \frac{Ns}{2(N+s)} .
+\]
+For $s\ge\sqrt N$ the last bound is at least $\sqrt N/4$, which exceeds $(\ell/8)\log N$ for large $N$. For $s<\sqrt N$, group the middle sum by $k=q-p$ with $s\le k\le\lfloor N/2\rfloor$. For each $i$ with $a_i>0$, exactly $\min(i,N-i)$ intervals $[p,p+k)$ contain $i$, since $\min(i,N-i)\le s$. Thus $\sum_{p=1}^{N-k} b_{p,p+k}=s$ and every denominator is at most $2k$. This gives
+$\log d\ge (s/2)\sum_{k=s}^{\lfloor N/2\rfloor}1/k\ge (s/8)\log N$ for all sufficiently large $N$.
+\end{proof}
+
+\begin{lemma}[Three factors]\label{lem:mix}
+Let $f,g,h:G\to\C$ be measurable and bounded in modulus by one. In the range of Lemma~\ref{lem:dim}, the function
+\[
+ F(U)=\int_{G^2} f(X)g(Y)h(Y^{-1}X^{-1}U)\,dX\,dY
+\]
+admits a $P\in\mathcal P_\ell$ with $\sup_{U\in G}|F(U)-P(U)|\le N^{-\ell/16}$.
+\end{lemma}
+\begin{proof}
+Choose Borel representatives. For each fixed $U$ all three arguments of $f,g,h$ have Haar marginals, so changing a representative on a null set leaves $F(U)$ unchanged. Use convolution $(f*g)(U)=\int f(X)g(X^{-1}U)\,dX$. Write $f=f_0+r$ by orthogonal projection onto $\mathcal P_\ell$. This finite-dimensional space is invariant under left and right translations. In particular $(f_0*g)(U)=\int f_0(UY^{-1})g(Y)\,dY$ belongs to $\mathcal P_\ell$, as does $P=(f_0*g)*h$.
+
+We use the multiplicity argument of~\cite[Fact~5.2 and Lemma~5.4]{EKLM}. On $L^2(G)$ the operator $T_r u=r*u$ has kernel $r(UY^{-1})$, hence Hilbert--Schmidt norm $\|r\|_2\le 1$. Its range is orthogonal to $\mathcal P_\ell$ because each right translate of $r$ is. Its outputs have continuous representatives since $U\mapsto r(U\,\cdot^{-1})$ is continuous in $L^2$ by continuity of translations.
+
+Suppose $T_r\ne 0$. The top eigenspace $E$ of the compact positive operator $T_rT_r^*$ is finite dimensional and lies in the range of $T_r$. Right translations $R_k u(x)=u(xk)$ commute with $T_r$ and its adjoint, so they preserve $E$. Choose a nonzero irreducible invariant subspace $H\subseteq E$. Strong continuity of translations on $L^2(G)$ makes their restriction to $H$ a continuous representation. Haar measure has full support, so continuous representatives are unique and we may evaluate them at the identity $e$. In particular
+\[
+                u(k)=\operatorname{ev}_e(R_k u)\qquad (u\in H).
+\]
+Thus any nonzero $u\in H$ is a matrix coefficient orthogonal to $\mathcal P_\ell$. Lemma~\ref{lem:dim} gives $\dim E\ge\dim H\ge N^{\ell/8}$. Summing the eigenvalues with multiplicity gives
+\[
+  N^{\ell/8}\|T_r\|_{\mathrm{op}}^2\le \|T_r\|_{\mathrm{HS}}^2\le 1 .
+\]
+This holds also for $T_r=0$. Finally, for each fixed $U$ change variables from $(X,Y)$ to $(X,W)=(X,XY)$ in the double integral. Fubini's theorem and Cauchy--Schwarz give
+\[
+ |F(U)-P(U)|
+ =\left|\int (T_rg)(W)h(W^{-1}U)\,dW\right|
+ \le \|T_rg\|_2\|h\|_2\le N^{-\ell/16}.\qedhere
+\]
+\end{proof}
+
+\subsection{From one monomial to an arbitrary polynomial}
+
+Lemma~\ref{lem:mix} bounds the error for each monomial separately. To keep the sum of these errors small we use values of the original polynomial near the origin. In the application the auxiliary bits will all be one in a valid encoding, potentially far outside this ball.
+
+\begin{proposition}[Transfer to the product]\label{prop:transfer}
+Let $N,\ell$ be as in Lemma~\ref{lem:dim}. Partition $[B]$ into $I_1,I_2,I_3,J$. Fix Borel maps $E_i:G\to\{0,1\}^{I_i}$ for $1\le i\le3$ and a string $a\in\{0,1\}^J$. Let $t$ be an integer with $0\le t\le B$. For a real polynomial $p$ of degree at most $t$ on $\{0,1\}^B$, put
+\[
+  M_t(p)=\max_{\wt(x)\le t}|p(x)|,\qquad
+  \mathcal A_a p(U)=\E_{X,Y}\,p\big(E_1(X),E_2(Y),E_3(Y^{-1}X^{-1}U),a\big),
+\]
+where $X,Y$ are independent Haar matrices. The maximum in $M_t$ includes all settings of the auxiliary bits consistent with the weight bound. There exists a real-valued $P\in\mathcal P_\ell$ satisfying
+\begin{equation}\label{eq:transfer}
+    \sup_{U\in G}|\mathcal A_a p(U)-P(U)|
+           \le M_t(p)\,(1+2B)^t N^{-\ell/16}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+First work on the entire cube, leaving the coordinates in $J$ free. Replacing positive powers of each bit by that bit gives the multilinear expansion
+\[
+       p(x)=\sum_{|S|\le t}c_S x_S,\qquad x_S=\prod_{j\in S}x_j .
+\]
+For $T\subseteq[B]$ write $\mathbf 1_T$ for its indicator string. Since $p(\mathbf 1_T)=\sum_{S\subseteq T}c_S$ when $|T|\le t$, inclusion--exclusion gives
+\[
+ c_S=\sum_{T\subseteq S}(-1)^{|S|-|T|}p(\mathbf 1_T),
+ \qquad |c_S|\le 2^{|S|}M_t(p)\qquad (|S|\le t).
+\]
+In particular the polynomial vanishes on the cube if $M_t(p)=0$. In general,
+\begin{equation}\label{eq:mass}
+ \sum_S |c_S|\le M_t(p)\sum_{j=0}^t 2^j\binom Bj
+ \le M_t(p)\sum_{j=0}^t\binom tj(2B)^j=M_t(p)(1+2B)^t,
+\end{equation}
+where $\binom Bj\le B^j$ and $\binom tj\ge1$ throughout the sum.
+
+Now fix the auxiliary string. For each $S$ set
+\[
+   a_S=\prod_{j\in S\cap J}a_j,\qquad
+   f_{i,S}(W)=\prod_{j\in S\cap I_i} E_i(W)_j ,
+\]
+using one for an empty product. The three maps see their respective factors alone, so
+\[
+ \mathcal A_a x_S(U)=a_S\,\E_{X,Y}
+     f_{1,S}(X) f_{2,S}(Y) f_{3,S}(Y^{-1}X^{-1}U).
+\]
+Each $f_{i,S}$ is Borel and takes values in $\{0,1\}$. By Lemma~\ref{lem:mix} the expectation has an approximant $P_S\in\mathcal P_\ell$ with uniform error at most $N^{-\ell/16}$. Take
+$P=\operatorname{Re}\sum_S c_S a_S P_S$. Conjugation preserves $\mathcal P_\ell$, so $P$ lies in that space. The error is at most $N^{-\ell/16}\sum_S |c_S|$ by the triangle inequality. Equation~\eqref{eq:mass} proves~\eqref{eq:transfer}.
+\end{proof}
+
+\paragraph{Why three factors matter.}
+A two-factor average need not have a uniform approximation of this kind. For even $N$ put $f(X)=\operatorname{sgn}\operatorname{Re}(X_{11}^{N/2})$, $g(X)=f(X^{-1})$ and $\zeta=e^{2\pi i/N}$, taking $\operatorname{sgn}(0)=1$. Then
+\[
+        (f*g)(\zeta^j I)=(-1)^j .
+\]
+Indeed $g(X^{-1}\zeta^j I)=(-1)^j f(X)$ outside a null set, since the argument of $X_{11}$ is uniform on the circle. Each function can be stored in a single bit. On this center, every $P\in\mathcal P_\ell$ with $\ell<N/2$ is a linear combination of the characters $j\mapsto\zeta^{jk}$ with $|k|\le\ell$. They are orthogonal to $(-1)^j$, so the uniform error is at least one.
+
+\section{A product state at a negative dimension}\label{sec:unitary}
+
+We follow Bostanci et al.~\cite[Lemmas~4.1--4.3]{BGH} on the entangled subspace problem of She and Yuen~\cite[Definition~7]{SY}. Each proof has space $\C^D$ for $D=2^n$. Using all integers $4\le d\le m=\lfloor\sqrt D\rfloor$ in place of the progression $5j-1$ in~\cite[Section~5]{BGH} lets us extrapolate directly to the product case $d=-1$ by Markov's inequality. For $4\le d\le m$ embed $(\C^d)^{\otimes 2}$ in each proof space using the first $d^2$ basis vectors. Let $\Pi_d$ be the embedded projector
+\[
+ A_d=\frac{1}{24}\sum_{\pi\in S_4}\operatorname{sgn}(\pi)R_\pi
+\]
+onto $\bigwedge^4\C^d$, where $R_\pi$ permutes the four tensor factors. The first two factors belong to Alice and the last two to Bob. Use the label $-1$ for the \textsc{yes} projector $\Pi_{-1}=\ket{0,0}\langle 0,0|$. At each label allow all local conjugates
+\[
+       \Pi_d^{V,W}=(V\otimes W)\Pi_d(V\otimes W)^*,
+        \qquad V,W\in\UU(D).
+\]
+
+\begin{lemma}[Product overlap and averaging, {\cite{BGH}}]\label{lem:negative}
+The maximum squared projection norm $\langle\psi,\Pi_d^{V,W}\psi\rangle$ over unit product vectors $\psi$ is one at $-1$ and at most $1/3$ at every label $4,\ldots,m$. For any polynomial $Q$ of degree at most $\ell$ in the projector entries and their conjugates, there is a univariate polynomial $q$ of degree at most $4\ell$ such that
+\[
+             q(d)=\E_{V,W} Q(\Pi_d^{V,W})
+            \qquad (d=-1,4,5,\ldots,m),
+\]
+where $V,W$ are independent Haar matrices.
+\end{lemma}
+\begin{proof}
+Local unitaries preserve the set of product vectors. In the \textsc{no} case project each vector onto the embedded $\bigwedge^2\C^d$ and normalize, which can only increase the overlap when the projections are nonzero. For unit two-forms $\alpha,\beta$, let $\rho_\alpha,\rho_\beta$ denote their one-register reduced states. The two reductions of each two-form agree. Group the terms of $A_d$ by right multiplication by $\langle(12),(34)\rangle$. Representatives are the identity, $(13)(24)$ and the four transpositions between the two sides. The internal signs cancel, giving
+\[
+ \langle\alpha\otimes\beta,A_d(\alpha\otimes\beta)\rangle
+  =\frac{1+|\langle\alpha,\beta\rangle|^2-4\tr(\rho_\alpha\rho_\beta)}{6}
+  \le \frac13 .
+\]
+Here each cross transposition computes the trace of the product of the corresponding reductions. A zero projection gives zero overlap.
+
+For the averaging statement, Hermiticity gives $\overline{\Pi_{ij}}=\Pi_{ji}$. Every monomial of degree $r$ is a linear functional of $\Pi^{\otimes r}$. Averaging the functional over $V,W$ gives, by Schur--Weyl duality on each side (see She and Yuen~\cite[Theorem~5.1]{SY}), a linear combination of
+\[
+       \tr\big[(R_\sigma\otimes R_\tau)\Pi^{\otimes r}\big],
+                \qquad \sigma,\tau\in S_r ,
+\]
+where each permutation acts on whole proof registers. The ambient dimension $D$ is fixed while $d$ varies, so the coefficients depend on $D$ and the functional alone. On the embedded spaces these permutations act on $4r$ elementary factors by an even permutation $\gamma$, because exchanging two pairs is even. For $d\ge4$, expanding $A_d^{\otimes r}$ gives
+\[
+ \frac{1}{24^r}\sum_{\pi_1,\ldots,\pi_r\in S_4}
+     \Big(\prod_j\operatorname{sgn}(\pi_j)\Big)
+     d^{\,c(\gamma(\pi_1\oplus\cdots\oplus\pi_r))},
+\]
+where $c$ counts cycles, including fixed points. This follows by assigning a common basis label to each cycle in the trace. Since $4r$ is even, the displayed sign is $(-1)^c$. At $d=-1$ every summand before normalization is one. The trace for the rank-one product projector is also one. Linearity proves the claim, including constant terms.
+\end{proof}
+
+\begin{lemma}[Extrapolation]\label{lem:markov}
+Suppose $m\ge 4$ and set $\ell=\lfloor\sqrt{m+1}/64\rfloor$. If $q$ is a real polynomial of degree at most $4\ell$ and $|q(d)|\le 11/10$ at the integers $4,\ldots,m$, then $|q(-1)|\le 6/5$.
+\end{lemma}
+\begin{proof}
+Write $S=\max_{[-1,m]}|q|$. Markov's inequality for polynomials gives $\max|q'|\le 2(4\ell)^2 S/(m+1)$ there. Every point is within five of a tested integer. Thus $S\le 11/10+(10/256)S$, which suffices.
+\end{proof}
+
+\section{A Boolean query problem}\label{sec:table}
+
+\subsection{Encoding a unitary by a Boolean table}
+
+Theorem~\ref{thm:synthesis} in Appendix~\ref{app:synthesis} supplies a polynomial-size circuit $C_b$ and an address width $s_b=O(b^2\log(b+1))$, both computable from $1^b$ in deterministic polynomial time. The circuit uses a fixed finite set of algebraic gates and $O(b)$ standard Boolean queries to a table $z\in\{0,1\}^{2^{s_b}}$. Write $\iota$ for the embedding that appends zero work qubits and $\Phi_z$ for the data channel after discarding them. For every $b$-qubit unitary $W$, some table satisfies
+\[
+             \|C_b^z\iota-\iota W\|_{\mathrm{op}}\le 1/128 .
+\]
+As shown at the end of the proof of Theorem~\ref{thm:synthesis}, this implies
+\begin{equation}\label{eq:synthesis}
+ \|\Phi_z-\mathcal U_W\|_\diamond\le 1/64,
+ \qquad \mathcal U_W(\rho)=W\rho W^* ,
+\end{equation}
+where the diamond norm has no factor of $1/2$.
+
+For the distributions in the lower bound, let $E(W)$ be the lexicographically first table meeting the operator norm bound. For each fixed table the set of such $W$ is closed by continuity. The preimage of a table under $E$ is its closed set minus the union of the earlier ones in a finite list. Thus $E$ is Borel. This choice lets us encode each factor using only that factor, as required in Proposition~\ref{prop:transfer}.
+
+The verifier simply runs $C_b$. The construction in Appendix~\ref{app:synthesis} stores words by their parities against masks. The selected table $E(W)$ need only meet the norm bound. Even a table violating the parity relations defines a unitary circuit, so we can define the promise by the verifier's acceptance on the full Boolean cube.
+
+\subsection{A verifier for one block}
+
+Given a projector $\Pi$ from Section~\ref{sec:unitary}, write $R=I-2\Pi$, and let
+\[
+       U(\Pi)=\big(\ket{0}\langle0|\otimes I+
+                   \ket{1}\langle1|\otimes R\big)\otimes I_2 .
+\]
+Here $N=4D^2=2^b$ with $b=2n+2$. The last factor makes $\det U(\Pi)=1$, since $\det R=\pm1$. The control is part of the target channel, so the verifier will never have to control an unknown global phase. Every entry is affine in $\Pi$.
+
+One input block consists of three synthesis tables and $K=2^n$ auxiliary bits. Its length is $B=3\cdot 2^{s_b}+K$, so $\log B=O(n^2\log(n+1))$. The verifier receives one $n$-qubit proof from each Merlin and proceeds as follows.
+\begin{enumerate}
+\item Choose an auxiliary position uniformly and reject if that bit is zero.
+\item Prepare the control in $\ket{+}$ and the last qubit in $\ket{0}$. Apply the synthesis circuits for tables three, two and one, in this order, with fresh workspaces. Measure the control in the $\{\ket{+},\ket{-}\}$ basis.
+\item Accept with probability $3/4$ on outcome $\ket{-}$, and reject otherwise.
+\end{enumerate}
+
+Let $v(x)$ be the maximum acceptance on a block $x$ over inputs $\alpha\otimes\beta$ with $\alpha,\beta$ arbitrary unit vectors in $\C^D$. The acceptance probability is continuous on the compact product of the two unit spheres, so the maximum is attained. Define
+\[
+       \YES=\{x:v(x)\ge 2/3\},\qquad \NO=\{x:v(x)\le 1/3\}.
+\]
+Strings with $1/3<v(x)<2/3$ lie outside the promise. Whenever at most $K/4$ auxiliary bits are one, the chance of passing the first check is at most $1/4$, regardless of the three tables. In particular
+\begin{equation}\label{eq:ball}
+                   \{x\in\{0,1\}^B:\wt(x)\le K/4\}\subseteq\NO .
+\end{equation}
+
+\paragraph{Deciding the promise.}
+The oracle construction in Section~\ref{sec:diagonal} will search over all Boolean blocks at a given length. We therefore need to decide the two closed conditions on $v(x)$ exactly, including their endpoints.
+
+Given $n$ and $x$, generate the verifier and replace each query by the permutation specified by the corresponding bits of $x$. Write $u,w\in\R^{2D}$ for the real and imaginary coordinates of the two proofs, and let $S(u,w)$ assert $\|u\|^2=\|w\|^2=1$. Summing the squared norms of the unnormalized accepting branches with their classical coin probabilities gives a polynomial $P_x(u,w)$. Its real algebraic coefficients are effectively computable because the verifier uses a fixed finite set of algebraic gates. By attainment of the maximum,
+\begin{equation}\label{eq:decide}
+\begin{aligned}
+ x\in\YES &\iff \exists u,w\ \bigl[S(u,w)\land 3P_x(u,w)\ge 2\bigr],\\
+ x\in\NO  &\iff \neg\exists u,w\ \bigl[S(u,w)\land 3P_x(u,w)>1\bigr].
+\end{aligned}
+\end{equation}
+Quantifier elimination over the reals decides both sentences. If both are false, the block is outside the promise. This procedure uses only the circuit and the supplied bits. In particular it need not decide whether a table was chosen by the encoder $E$.
+
+\paragraph{Blocks for the lower bound.}
+For $X,Y\in G$ and any allowed projector $\Pi$, set
+\begin{equation}\label{eq:block}
+ x(\Pi,X,Y)=\big(E(X),E(Y),E(Y^{-1}X^{-1}U(\Pi)),\mathbf 1^K\big).
+\end{equation}
+The ideal operations multiply to $U(\Pi)$ and the minus branch applies $(I-R)/2=\Pi$. Its probability on a unit vector $\psi$ is $\langle\psi,\Pi\psi\rangle$. With fresh workspaces the circuits compose as channels. Telescoping the three channels in~\eqref{eq:synthesis} changes the probability by at most $3/64$, since channels have diamond norm one. Lemma~\ref{lem:negative} now gives, for every $V,W,X,Y$,
+\begin{align*}
+ v(x(\Pi_{-1}^{V,W},X,Y)) &\ge (3/4)(1-3/64)=183/256>2/3,\\
+ v(x(\Pi_d^{V,W},X,Y)) &\le (3/4)(1/3+3/64)=73/256<1/3
+                          \quad (4\le d\le m).
+\end{align*}
+The upper bound also holds for mixed product states by convexity.
+
+\subsection{A bound at arbitrary acceptance scales}
+
+For each $d\in\{-1,4,5,\ldots,m\}$ let $\eta_d$ be the law of $x(\Pi_d^{V,W},X,Y)$ with independent Haar $V,W\in\UU(D)$ and $X,Y\in G$. The distribution $\eta=\eta_{-1}$ is supported on $\YES$, and each $\eta_d$ for $d\ge4$ is supported on $\NO$. These distributions are fixed before any test polynomial is chosen.
+
+Choose the matrix degree $\ell$ as in Lemma~\ref{lem:markov} and the Boolean degree $t$ so that the decay from convolution dominates the coefficient bound. We set
+\begin{equation}\label{eq:degrees}
+ \ell=\left\lfloor\frac{\sqrt{m+1}}{64}\right\rfloor,\qquad
+ t=\left\lfloor\frac{\ell\log N}{32\log(1+2B)}\right\rfloor .
+\end{equation}
+Since $m=\lfloor 2^{n/2}\rfloor$ and $N=2^{2n+2}$, we have $\ell=\Theta(2^{n/4})$ and $1\le\ell\le N^{1/4}$ for large $n$. The upper bound on $\log B$ gives $t=\Omega(2^{n/4}/(n\log(n+1)))$. The lower bound $B\ge K=2^n$ gives $t=O(\ell)$, hence $1\le t\le K/4$ for large $n$.
+
+\begin{theorem}[One-block bound]\label{thm:one}
+For all sufficiently large $n$, every real polynomial $p$ of degree at most $t$ on one block satisfies
+\[
+            \big|\E_{\eta}p\big|\le \frac{13}{10}\max_{x\in\NO}|p(x)|.
+\]
+\end{theorem}
+\begin{proof}
+Write $M=\max_{x\in\NO}|p(x)|$. By~\eqref{eq:ball}, $M_t(p)\le M$. If $M=0$, the coefficient formula in Proposition~\ref{prop:transfer} gives $p=0$ on the cube. Assume $M>0$.
+
+\emph{Average over the factorization.}
+Apply Proposition~\ref{prop:transfer} with $E_1=E_2=E_3=E$ and $a=\mathbf 1^K$. We obtain one real-valued $P\in\mathcal P_\ell$ that works for every target. By~\eqref{eq:degrees},
+\[
+ (1+2B)^t N^{-\ell/16}\le N^{\ell/32}N^{-\ell/16}
+     =N^{-\ell/32}\le 1/10
+\]
+for sufficiently large $n$. In particular, for each fixed $\Pi$ the block in~\eqref{eq:block} satisfies
+\begin{equation}\label{eq:fixed}
+ \left|\E_{X,Y}p(x(\Pi,X,Y))-P(U(\Pi))\right|\le M/10 .
+\end{equation}
+
+\emph{Average over the local bases.}
+Choose a polynomial representative of $P$. The substitution $Q(\Pi)=P(U(\Pi))$ has degree at most $\ell$ in the projector entries and their conjugates because the target depends affinely on $\Pi$. Lemma~\ref{lem:negative} gives a single polynomial $q$ of degree at most $4\ell$ whose value at each allowed label $d$ is $\E_{V,W}Q(\Pi_d^{V,W})$. These values are real, so taking the real parts of its coefficients gives a real polynomial with the same values. Averaging~\eqref{eq:fixed} over $V,W$ gives
+\begin{equation}\label{eq:labels}
+         |\E_{\eta_d}p-q(d)|\le M/10
+             \qquad (d=-1,4,5,\ldots,m).
+\end{equation}
+
+\emph{Extrapolate to the product projector.}
+For each integer $4\le d\le m$, support on $\NO$ gives $|\E_{\eta_d}p|\le M$, so $|q(d)|\le 11M/10$. Apply Lemma~\ref{lem:markov} to $q/M$ to obtain $|q(-1)|\le 6M/5$. Using~\eqref{eq:labels} once more at $-1$ yields
+\[
+              |\E_\eta p|\le 6M/5+M/10=13M/10 .\qedhere
+\]
+\end{proof}
+
+A witness-free quantum algorithm making $T$ Boolean queries has acceptance probability $p$ of degree at most $2T$~\cite[Lemma~4.2]{BBC}. If it accepts every \textsc{yes} input with probability at least $2\theta$ and every \textsc{no} input with probability at most $\theta$, then $2T\le t$ would give $2\theta\le\E_\eta p\le 13\theta/10$. This is impossible for every $\theta>0$. The fixed accuracy in~\eqref{eq:synthesis} determined membership in the promise sets. The approximation in~\eqref{eq:fixed} then scaled with the test's own maximum on $\NO$.
+
+\section{Exact moment matching and a single oracle}\label{sec:oracle}
+
+\subsection{From one-sided approximation to threshold degree}\label{sec:or}
+
+The difficulty with a sign test is already visible on the ideal projectors. For example, the quadratic polynomial
+\[
+        \tr[(\tr_B\Pi)^2]-\tfrac12(\tr\Pi)^2
+\]
+is $1/2$ on the product projector. Here $\tr_B$ traces out Bob's proof. At label $d\ge4$ let $r=\binom d4$ and $s=\binom d2$. Before local conjugation, the partial trace is supported on $\bigwedge^2\C^d$ and commutes with the action of $\UU(d)$ there. Irreducibility and trace $r$ give the scalar $r/s$ on this space. The polynomial is invariant under local conjugation and has value $r^2(1/s-1/2)<0$. Its magnitude on \textsc{no} instances grows with $d$, which is consistent with a bound of the form in Theorem~\ref{thm:one}.
+
+We pass to OR using Sherstov's composition theorem~\cite[Corollary~7.2]{She}, related to the hardness amplification of Bun and Thaler~\cite{BT}. Let $f=\mathbf 1_{\YES}\colon\YES\cup\NO\to\{0,1\}$. A one-sided approximant of error $1/4$ would have $|p|\le1/4$ on $\NO$ and $p\ge3/4$ on $\YES$~\cite[Section~2.2]{She}. Theorem~\ref{thm:one} excludes degree at most $t$, since $13/40<3/4$. Thus for $K>t$ Sherstov's bound gives
+\[
+       \deg_\pm(\mathrm{OR}_K\circ f)
+       \ge\min\{K,\deg^+_{1/4}(f)\}>t .
+\]
+Here $\deg_\pm$ denotes threshold degree and $\deg^+_{1/4}$ denotes one-sided approximate degree. We specialize the tensor construction in the proof of Sherstov's Theorem~7.1~\cite{She} to our promise sets. Odd parity gives a probabilistic description of the cancellation and exhibits distributions that match moments exactly.
+
+Take $K=2^n$ disjoint blocks, each promised to lie in $\YES\cup\NO$. Write $\YES_\vee$ for the promised inputs with at least one block in $\YES$, and $\NO_\vee=\NO^K$. The verifier measures an extra $n$-qubit index in each proof, rejects unequal indices and runs the one-block test at the common index. Honest provers can name the same \textsc{yes} block.
+
+On a \textsc{no} input, let $p_i$ and $q_i$ be the two local probabilities of index $i$. The provers are independent, so the probability of observing $(i,i)$ is $p_iq_i$. Whenever this probability is positive, conditioning on these two local outcomes leaves a product state on the data registers, even if each prover entangles its index with its data. The conditional acceptance probability is at most $1/3$. Summing over matching indices gives an overall bound of $\frac13\sum_i p_iq_i\le1/3$. The procedure uses two $2n$-qubit proofs and $O(n)$ Boolean queries.
+
+\begin{theorem}\label{thm:or}
+For all sufficiently large $n$, there exist probability distributions on $\YES_\vee$ and $\NO_\vee$ that agree on all real polynomials of degree at most $t$. In particular no such polynomial is positive on $\YES_\vee$ and nonpositive on $\NO_\vee$.
+\end{theorem}
+\begin{proof}
+On the space of restrictions to $\NO$ of degree-$t$ polynomials (including lower degrees), define the linear functional $p|_{\NO}\mapsto \E_\eta p$. By Theorem~\ref{thm:one} it is well defined and has norm at most $13/10$ for the supremum norm. Extend it to all real functions on the finite set $\NO$ without increasing its norm, by Hahn--Banach. This gives a signed measure $w$ supported on $\NO$ such that
+\[
+  \E_\eta p=\sum_{x\in\NO}w(x)p(x),\qquad
+  \sum_x w(x)=1,\qquad \sum_x |w(x)|\le 13/10 .
+\]
+The middle identity uses the constant polynomial. Decompose $w=w^+-w^-$ into its positive and negative parts, and put $a=\sum_x w^+(x)\in[1,23/20]$. Define probability measures on $\NO$ by
+\[
+        \mu=w^+/a,\qquad \lambda=w^-+(2-a)\mu .
+\]
+The measure $\lambda$ is nonnegative since $a<2$, and its mass is $(a-1)+(2-a)=1$. Since $w+\lambda=2\mu$, every polynomial in the indicated space satisfies
+\[
+                     \tfrac12(\E_\eta p+\E_\lambda p)=\E_\mu p .
+\]
+
+For the \textsc{no} law take $\mu^{\otimes K}$. For the \textsc{yes} law choose a uniform bit string of length $K$ with odd parity. Given this string, sample the blocks independently, using $\eta$ at a one and $\lambda$ at a zero. Every block is promised and at least one is in $\YES$.
+
+A monomial of degree at most $t<K$ meets a proper subset $S\subsetneq[K]$ of the blocks. Each assignment on $S$ has $2^{K-|S|-1}$ odd completions. Thus the bits on $S$ are independent and uniform, and the sampled blocks there have joint law $((\eta+\lambda)/2)^{\otimes |S|}$. Factor the monomial by block. Each factor has degree at most $t$, so the preceding expectation identity applies to it. Multiplying the resulting equalities gives exactly the expectation under $\mu^{\otimes K}$.
+
+By linearity the same two laws agree on every polynomial of degree at most $t$. If one of these polynomials were strictly positive on $\YES_\vee$ and nonpositive on $\NO_\vee$, its expectation would be positive under the \textsc{yes} law and nonpositive under the \textsc{no} law, a contradiction.
+\end{proof}
+
+\subsection{A decidable oracle for a unary language}\label{sec:diagonal}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We assign a separate finite part of the oracle to each input $0^n$. Theorem~\ref{thm:or} guarantees a choice of bits that defeats a given polynomial-time majority machine at every sufficiently large fresh length. The decision procedure in~\eqref{eq:decide} lets us find such a choice by finite search at each length.
+
+\emph{The slices and the verifier.}
+For $n\ge1$ put $w_n=\lceil\log_2(KB)\rceil$, where $K=2^n$ and $B$ is the block length at $n$. The slice $x_n(A)$ consists of the answers at addresses $1^n0u$ with $|u|=w_n$ and $u$ encoding an integer less than $KB$. Its bit at offset $jB+i$ is bit $i$ of block $j$, with both indices starting at zero. The first zero in the address determines $n$, so distinct slices are disjoint. All unused addresses receive answer zero.
+
+The generator in Theorem~\ref{thm:synthesis} computes $s_{2n+2}$ in polynomial time. Hence $B$, $KB$ and the offsets have polynomial-length binary representations computable in polynomial time. On $0^n$ the verifier of Section~\ref{sec:or} computes each address reversibly, makes one bit query to $A$ and uncomputes the address. This also implements a query in superposition. The verifier rejects the empty string and all inputs outside $0^*$. We will ensure that every slice is promised. The all-zero slice belongs to $\NO_\vee$ by the auxiliary-bit test.
+
+\emph{An effective search.}
+We take a majority machine to accept exactly when its acceptance probability exceeds $1/2$. Enumerate descriptions of probabilistic Boolean-oracle Turing machines together with positive integers $c,k$. Impose the clock $C(n)=c(n+1)^k$ and reject on timeout. We count the time to write query addresses, so the clock bounds every address length, query count and number of fair coin tosses, for every oracle. Each polynomial-time candidate on the final oracle occurs with some clock large enough to preserve its behavior there.
+
+Initially fix the empty address to zero and put $F=0$. At the start of a stage all answers through length $F$ are fixed. For the next clocked machine try $n=F+1,F+2,\ldots$ in order. The entire slice at $n$ is free. Keep the fixed answers and provisionally set all other bits outside this slice to zero.
+
+Enumerate the $KB$-bit assignments $x$ to this slice in lexicographic order. Apply~\eqref{eq:decide} to each block and skip $x$ if any block is outside the promise. For the remaining assignments run the machine on $0^n$ on every string of $C(n)$ fair coin bits, ignoring unused bits. Let $a(x)$ count the accepting strings. Select the first assignment satisfying
+\[
+  \bigl(x\in\YES_\vee \ \land\ 2a(x)\le 2^{C(n)}\bigr)
+  \quad\text{or}\quad
+  \bigl(x\in\NO_\vee \ \land\ 2a(x)>2^{C(n)}\bigr).
+\]
+If none exists, discard the provisional choices and try the next length.
+
+\emph{Why each stage terminates.}
+For a fixed coin string the computation is a decision tree in the slice bits. Every query outside the slice has a fixed answer. Each accepting path contributes a product of at most $C(n)$ literals, even if an address is queried repeatedly. Summing over accepting paths and averaging over coin strings gives an acceptance polynomial of degree at most $C(n)$. If the search failed at $n$, the polynomial
+\[
+                       2^{-C(n)}a(x)-\tfrac12
+\]
+would be strictly positive on $\YES_\vee$ and nonpositive on $\NO_\vee$. For all sufficiently large $n$ we have $C(n)\le t$ by~\eqref{eq:degrees}, and Theorem~\ref{thm:or} rules out these signs. Each trial is finite, so the stage terminates without computing a starting length for the lower bound or either of the matching distributions.
+
+\emph{Preserving each failure.}
+Keep the selected assignment and freeze all remaining free bits to zero through length
+\[
+                         F'=\max\{n+1+w_n,C(n)\}.
+\]
+Since $n>F$, this strictly increases the bound. Replace $F$ by $F'$. The selected slice and every possible query address on this input are now fixed. For each coin string, induction on the computation steps shows that all future stages preserve the entire run. In particular both the majority answer and the label of the slice are permanent.
+
+The frozen lengths grow without bound, so the stages define a total Boolean oracle $A$. To decide $A(y)$, simulate the stages until the frozen bound reaches $|y|$ and return the recorded bit. Every unselected slice is all zero. Thus every slice is promised, and the language
+\[
+                L=\{0^n:n\ge1,\ x_n(A)\in\YES_\vee\}
+\]
+lies in $\QMA(2)^A$ by the verifier above. Every clocked machine fails on its selected input, so $L\notin\mathsf{PP}^A$.
+
+\emph{The implication for $\SBQP$.}
+We finish by proving $\SBQP^A\subseteq\mathsf{PP}^A$ for every classical oracle $A$. For the counting characterization of $\SBQP$ due to Kuperberg, see Aaronson~\cite[Theorem~11]{Aar}. We give the simulation explicitly to keep the oracle access and the acceptance scale visible.
+
+Use uniform quantum circuits over a fixed finite set of constant-arity gates whose entries are computable to $h$ bits in time polynomial in $h$. For a circuit of size $s$ with completeness threshold $2^{-r(n)}$, put $\theta=2^{-r(n)-1}$, where $r$ is a fixed nonnegative integer-valued polynomial. The two thresholds are $2\theta$ and $\theta$. Keep Boolean queries exact. Approximate the other gates to operator error $\delta=\theta/(100(s+1))$ by complex dyadic matrices with common denominator $2^h$. Constant arity allows $h=O(r(n)+\log(s+2))$. Each approximate gate has norm at most $1+\delta$, so telescoping bounds the state-vector error by
+\[
+             \epsilon=s\delta(1+\delta)^s\le e^{1/100}\theta/100 .
+\]
+The squared norm on accepting outputs changes by at most $2\epsilon+\epsilon^2<\theta/4$. Thus the approximate squared norm $\widetilde p$ exceeds $3\theta/2$ on members and is below it on nonmembers.
+
+Expand $\widetilde p$ as a sum over ordered pairs of computational paths ending at the same accepting output, using the real part of the product of one amplitude and the complex conjugate of the other. Put $H=\max\{2hs,r(n)+2\}$. Multiplication by $2^H$ clears the denominators of every term and the midpoint. Encode each path pair uniquely by a bit string of a common polynomially bounded length, reserving one extra tagged string for the term $-2^H(3\theta/2)$. Give unused or invalid strings weight zero. Each resulting signed integer $c_z$ is computable in polynomial time with $A$, since a Boolean query is a permutation whose transition can be checked with one oracle call. We have
+\[
+                        \sum_z c_z=2^H(\widetilde p-3\theta/2).
+\]
+Each path amplitude has modulus at most $(1+\delta)^s$, so $|c_z|\le 2^{H+1}$. Choose $z$ uniformly and an independent uniform integer $u$ with $0\le u<2^{H+1}$. If $u<|c_z|$, accept exactly when $c_z>0$. Otherwise use a fair coin. Counting one final coin bit in both cases, the excess of accepting over rejecting strings is $2\sum_z c_z$. Its sign gives the required $\mathsf{PP}^A$ test. This proves $L\notin\SBQP^A$.
+\end{proof}
+
+\section{Discussion}
+
+The transfer depends on the number of bits in each description and on which factor each description can access. It allows arbitrary Borel dependence on that factor. This suggests a criterion for extending the method to another unitary problem. One needs a distribution on positive instances whose averages against low-degree matrix polynomials are bounded by a small multiple of the maximum modulus on negative instances. A lower bound restricted to acceptance probabilities of quantum query algorithms leaves this condition open.
+
+The construction produces a decidable oracle by searching over finite tables. The search can take far more than polynomial time. The power of two unentangled proofs without an oracle remains open.
+
+\paragraph{Verification and use of AI.}
+OpenAI Codex contributed to literature searches, proof discovery and revision, computational checks, Lean formalization, manuscript preparation and internal review. The accompanying guide states the hypotheses of the Lean results on the finite verifier and the polynomial obstruction. The efficient circuit construction, the simulation of $\SBQP$ in $\mathsf{PP}$ and the construction of a single decidable oracle are proved on paper. Independent expert review is pending.
+
+\clearpage
+\appendix
+\section{Unitary synthesis from an unrestricted Boolean table}\label{app:synthesis}
+\setcounter{theorem}{0}
+\renewcommand{\thetheorem}{\Alph{section}.\arabic{theorem}}
+\renewcommand{\theHtheorem}{appendix.\Alph{section}.\arabic{theorem}}
+\setcounter{equation}{0}
+\renewcommand{\theequation}{\Alph{section}.\arabic{equation}}
+\renewcommand{\theHequation}{appendix.\Alph{section}.\arabic{equation}}
+
+Section~\ref{sec:table} needs a uniform circuit and the existence of a table for each target. The time required to find the table plays no role. We give a self-contained proof for this setting. Write $\iota$ for the embedding that appends zero work qubits and $\|\cdot\|$ for the operator norm. All logarithms in this appendix are to base two.
+
+\begin{theorem}[Boolean synthesis]\label{thm:synthesis}
+On input $1^b$ for $b\ge1$, a deterministic polynomial-time algorithm outputs an address width $s_b=O(b^2\log(b+1))$ and a polynomial-size circuit $C_b$ over a fixed finite set of algebraic gates. The circuit makes at most $26J+2$ standard bit queries to one Boolean table $z\in\{0,1\}^{2^{s_b}}$, where $J=32(b+1)$. For every unitary $W$ on $b$ qubits there exists such a table with
+\[
+             \|C_b^z\iota-\iota W\|\le 1/128 .
+\]
+After discarding the work registers, the diamond-norm error is at most $1/64$ in the convention of~\eqref{eq:synthesis}.
+\end{theorem}
+
+The construction follows the feedback recursion of OpenAI~\cite[Sections~4--6]{OAI}. Berry, Rawat, Simon and Low~\cite[Section~5.4 and Theorem~A.1]{BRSL} achieve the same asymptotic query and address bounds. They also compile a classical circuit for the table in time polynomial in the size of the dense input matrix at fixed accuracy. We use their row selection, weighted encoding and interval preparation ideas. With unrestricted tables we can work with exact intermediate matrices and store information about their supports directly.
+
+The recursion replaces a unitary of order $d$ by a family of smaller unitaries controlled by a phase label. To recover all $d$ coordinates, we encode the input across many labels. A suitable choice of phases limits how many input columns contribute to any row in the Fourier basis. This lets us erase the column index after preparing a column. We track the error on inputs with zero workspace, including every component left outside the ideal output space.
+
+\subsection{Boolean access to states and phases}\label{sec:states}
+
+We use Hadamard, controlled Hadamard, $X$, $S=\diag(1,i)$, CNOT and Toffoli. These gates admit exact Clifford+$T$ implementations. For instance, with $T=\diag(1,e^{i\pi/4})$ and $V=(SH)T(HS^*)$, we have $VZV^*=H$ for Pauli $Z$. Conjugate the target of a controlled $Z$ by $V$ to obtain controlled Hadamard.
+
+A controlled sign or a phase $i$ on a Boolean predicate is implemented by computing the predicate, applying a phase and uncomputing. Polynomial-size classical computations such as addition and comparison can be made reversible by keeping the intermediate bits, copying the answer and reversing the gates.
+
+A table may specify an entire word $g(c)$ for a control string $c$. On address $(c,y)$ store the single bit $g(c)\cdot y\bmod 2$. With response $\ket{-}$, one query gives the phase $(-1)^{g(c)\cdot y}$. Hadamards on the mask register before and after the query turn this phase into XOR by $g(c)$, since the characters $(-1)^{z\cdot y}$ form the Hadamard basis. Prepare $\ket{-}$ from zero by $HX$ and undo this preparation after the query. A tag selects the desired word table. Reversible wiring copies the read-only controls into the address and clears those copies afterwards. We count the full mask length in the address. For an arbitrary table the action on a $q$-bit mask is still the unitary
+\[
+  H^{\otimes q}\,\diag_y\big((-1)^{z(c,y)}\big)\,H^{\otimes q},
+\]
+with tag and padding suppressed. All comparisons and arithmetic use fixed register widths, even on invalid records.
+
+\paragraph{One round of amplitude amplification.}
+Let $\iota_0,\gamma$ be input and output isometries into a common circuit space, and $B$ a unitary. Put $\Psi=B\iota_0$ and $M=2\gamma^*\Psi$. Expanding gives
+\begin{equation}\label{reflect}
+ (2\Psi\Psi^*-I)(I-2\gamma\gamma^*)\Psi
+       =\gamma M+\Psi(I-M^*M).
+\end{equation}
+This uses $B,B^*,B$ and two reflections about specified subspaces. Before conjugation these subspaces are specified by tests on basis strings. A test includes all work bits constrained by the embedding and leaves read-only labels unrestricted. The test itself uses separate temporary bits restored exactly to zero. If $\|T\|\le1$ and $\|M-T\|\le e$, the distance from $\gamma T$ on the whole input space is at most
+\begin{equation}\label{reflerr}
+ e+\|I-M^*M\|\le \|I-T^*T\|+4e ,
+\end{equation}
+because $\|M\|\le2$. Thus the estimate includes every unwanted output component. The identity~\eqref{reflect} is the amplification formula of~\cite[Eq.~(E.9)]{BRSL}.
+
+\paragraph{Phases from integer thresholds.}
+We adapt the rotation construction of~\cite[Eqs.~(H.8)--(H.9)]{BRSL}. For an earlier use of real and imaginary branches with integer comparisons, see Sanders et al.~\cite[p.~3]{SLSB}. For a desired scalar $u$ of modulus one, start a fair selector bit and $p$ fair coin bits in uniform superposition. On the first branch apply a sign with mean approximately $\operatorname{Re}u$, and on the second apply $i$ times a sign with mean approximately $\operatorname{Im}u$. For a mean $v$, use sign $+1$ on integers below a threshold close to $2^p(1+v)/2$ and $-1$ otherwise. Use $p+1$ bits to include the threshold $2^p$. Undo the Hadamards. The zero-to-zero matrix element is half the sum of the two complex means. If each threshold has rounding error at most two units, twice this element differs from $u$ by at most $6\cdot2^{-p}$.
+
+Use~\eqref{reflect} with both embeddings appending the selector and coins at zero. By~\eqref{reflerr} the resulting clean-input error is at most $24\cdot2^{-p}$. The thresholds may be read from a record held throughout the operation. For a phase controlled by other bits, leave those bits unchanged and select thresholds coherently. The error is the largest error of any branch. This construction preserves phases relative to other branches, including for a one-dimensional target.
+
+\begin{lemma}[Preparing a table of states]\label{prep}
+For each label $c$ of a fixed length, let $v_c$ be any unit vector on $w$ qubits. For integer precision $a\ge 2$ and $\delta=2^{-a}$, two Boolean queries give a unitary $A$ such that $\|A\iota_0-T\|\le\delta$, where $\iota_0\ket c=\ket{c,0,0}$ and $T\ket c=\ket{c,v_c,0}$. The last register contains all scratch space. The address uses $|c|+O(w+\log(1/\delta)+1)$ bits apart from its tag. The circuit is unitary, uniform in the sizes and of size polynomial in the address length.
+\end{lemma}
+\begin{proof}
+We use the interval construction of~\cite[Lemma~D.1]{BRSL}. Suppress $c$ and set $q=w+2\lceil\log(8/\delta)\rceil$, $Q=2^q$. Round down the cumulative sums of $Q|v_x|^2$ to integer endpoints. This partitions $[0,Q)$ into integer intervals $[l_x,l_x+d_x)$, allowing empty intervals. Each probability changes by at most $1/Q$. Since $(\sqrt a-\sqrt b)^2\le |a-b|$, the state with amplitudes $\sqrt{d_x/Q}$ and the original phases is within $\sqrt{2^w/Q}\le\delta/8$ of $v$.
+
+Prepare a uniform $q$-bit integer $y$. One word lookup returns $x$ and a record $R_x$ for the interval containing $y$. The record contains the left endpoint and length, together with the thresholds for a phase and a rotation. Subtract $l_x$ from $y$. In the ideal calculation the state is now
+\[
+   \sum_{x:d_x>0}\sqrt{d_x/Q}\,\ket{x,R_x}\ket{u_{d_x}},
+   \qquad
+   \ket{u_d}=d^{-1/2}\sum_{j=0}^{d-1}\ket j .
+\]
+We give a circuit to prepare $\ket{u_d}$, so that its inverse erases this last register.
+
+Let $h=\lceil\log d\rceil$. Apply Hadamards to the low $h$ bits by testing each of the $q$ positions against the recorded $h$. Rotate a flag from zero to a state with amplitude $\sqrt{2^h/(4d)}$ at one. Projecting onto $j<d$ and flag one would give exactly $\ket{u_d}/2$ with flag one. Apply~\eqref{reflect} with input all zero and this output subspace. Here $M$ is an isometry, so the result is exact. Flip the flag back. This works also for $d=1$ and $d=Q$, using $q+1$ bits for the length. The record specifies $h$ and the thresholds for the rotation. An ideal real rotation through $\phi$ is
+\[
+      S H\,\diag(e^{-i\phi},e^{i\phi})\,H S^* ,
+\]
+where $H$ is Hadamard and the first column is $(\cos\phi,\sin\phi)^{\mathsf T}$. Choose $\sin\phi=\sqrt{2^h/(4d)}$. Thus the controlled phase construction above implements each occurrence to error at most $\delta/16$ using $p=\lceil\log(384/\delta)\rceil$ coin bits. Supply fresh zero coins for each occurrence. In the ideal amplification step the three rotations have angles $\phi,-\phi,\phi$. Compile each with its own signed angle. Comparing on successive ideal prefixes costs at most $3\delta/16$ in total. To erase the offset, reverse the entire physical preparation gate by gate, including its work registers. For a unitary $A$ the equality $\|A^*y-x\|=\|y-Ax\|$ transfers its bound to this inverse on the ideal output, including scratch space.
+
+After erasing the offset, apply the recorded phase of $v_x$ to accuracy $\delta/16$ and clear $R_x$ by the second word lookup keyed by $x$. Empty intervals are never selected. The sum of the errors is below $\delta$. Each record has $O(q)$ bits. All operations preserve the label, so the bound holds on coherent inputs.
+\end{proof}
+
+\paragraph{Fourier transform.}
+We also need the transform on $w$ bits taking $\ket a$ to $2^{-w/2}\sum_z e^{2\pi i az/2^w}\ket z$. It costs no oracle queries. For completeness write $a=a_1\cdots a_w$ in binary. Process bits $j=1,\ldots,w$ in order. Apply $H$ to bit $j$, then multiply its one component by $e^{2\pi i a_\ell/2^{\ell-j+1}}$ for every $\ell>j$. The resulting phase is $e^{2\pi i(0.a_j\cdots a_w)_2}$. Reversing the bits gives the stated transform by expanding $z$ in binary. For error $\delta$ implement each controlled phase to $\delta/(w+1)^2$ by the threshold circuit with fresh coins. The generator can compute the fixed thresholds to within two integer units in polynomial time. For example, use the alternating series in $\pi=16\arctan(1/5)-4\arctan(1/239)$ and the sine and cosine series on $[0,2\pi]$, with $O(p+1)$ terms for $p$ bits and rational arithmetic. The identity for $\pi$ follows from the tangent addition formula. Summing the gate errors on ideal clean prefixes gives the required bound.
+
+\subsection{Reducing the dimension}
+
+At order $d\le 2^b$ use the first $d$ basis states of a $b$-qubit register. All target matrices may depend on a label $\lambda$ that the circuit reads coherently. The reduction sizes depend only on $b,d$. In this reduction $G$ denotes a finite cyclic group and $\mathsf{E},\mathsf{R}$ are linear maps, distinct from the table selection $E$ in Section~\ref{sec:table}. We suppress $\lambda$ until the recursion.
+
+\begin{lemma}[Selecting rows]\label{selection}
+For $d\ge2$ set $s=\max\{1,\lfloor d/16\rfloor\}$ and $k=d-s$. By a permutation of the output rows, any unitary of order $d$ takes the form
+\[
+ V=\begin{pmatrix} A&B\\ C&D\end{pmatrix},\qquad
+ D\in\C^{s\times s},\qquad \|D\|\le r=1/\sqrt2 .
+\]
+\end{lemma}
+\begin{proof}
+For $d<16$ we have $s=1$. The smallest entry in modulus in the last column has modulus at most $1/\sqrt d$. Move its row to the bottom. For $d\ge16$, let $x_i^*$ denote the rows of the last $s$ columns, so $\sum_i x_i x_i^*=I_s$. We simplify the determinant argument of~\cite[Lemma~B.1]{BRSL}. Their Appendix~H.5 also selects $\lfloor d/16\rfloor$ rows. Start with $P=I_s/4$. For each $x=x_i$, accept the row if $x^*P^{-1}x\le 1/2$. Add $(1/4-a)xx^*$ to $P$, where $a$ is one on acceptance and zero otherwise.
+
+After conjugation by the old $P^{-1/2}$ the new matrix is the identity plus a rank-one update. The only possible change in an eigenvalue is from $1$ to $1+(1/4-a)x^*P^{-1}x$. Thus $P$ stays positive definite and its determinant is multiplied by at least $5/8$ on acceptance and more than $9/8$ on rejection. At the end,
+\[
+                 0\prec P=I_s/2-\sum_{i\ {\rm accepted}}x_i x_i^* .
+\]
+The ratio of final to initial determinants is at most $2^s$. Fewer than $s$ acceptances would give a factor greater than $[(5/8)(9/8)^{15}]^s>2^s$, since $d\ge16s$. Move any $s$ accepted rows to the bottom. Their sum of outer products is $D^*D\preceq I_s/2$.
+\end{proof}
+
+A permutation depending on $\lambda$ costs two word lookups. Compute the image in a clean register and erase the old index with the inverse permutation, then exchange the registers. Extend the permutation by the identity on unused strings.
+
+\subsubsection{Feedback and truncation}
+
+We derive the feedback identity of~\cite[Lemma~4.1]{OAI}. For a diagonal unitary $Z$ of order $s$, set
+\[
+ X=(I-DZ)^{-1}C,\qquad F=A+BZX,\qquad
+ M=\binom{I_k}{ZX},\qquad N=\binom{I_k}{XF^*}.
+\]
+The inverse exists since $\|DZ\|\le r<1$. The equation $VM=\binom F X$ gives $I+X^*X=F^*F+X^*X$. Thus $F$ is a unitary of order $k$, $VM=NF$, and
+\begin{equation}\label{feedback}
+                   FM^*=N^*V .
+\end{equation}
+The bottom block of $V^*N=MF^*$ gives $B^*+D^*XF^*=ZXF^*$. Hence
+\[
+              XF^*=(I-Z^*D^*)^{-1}Z^*B^*.
+\]
+We use the exact $F$ as the smaller target. Only the encoders are truncated.
+
+Choose an integer $L\ge1$. Replace the lower blocks of $M,N$ by the first $L$ terms of their geometric series. The resulting matrices $M_L,N_L$ have lower blocks
+\begin{equation}\label{series}
+ \sum_{j=0}^{L-1}(ZD)^j ZC,\qquad
+ \sum_{j=0}^{L-1}(Z^*D^*)^j Z^*B^* ,
+\end{equation}
+respectively. Both tails have norm at most $r^L/(1-r)$.
+
+\subsubsection{One cyclic group of phase labels}
+
+The frequency separation in~\cite[Proposition~4.3]{OAI} uses power sums to identify multisets. Here an existence argument in one cyclic group suffices. Put $w=4(b+1)(L+1)$, $G=\mathbb Z/2^w\mathbb Z$ and $\chi_a(\omega)=e^{2\pi i a\omega/2^w}$. There exist $a_1,\ldots,a_s\in G$ such that sums of at most $L$ of the $a_i$, allowing repetitions and the empty sum, determine the multiset of indices. Indeed choose them independently and uniformly. In the difference between two distinct multisets some coefficient $c$ satisfies $1\le |c|\le L$. Conditioning on all other choices, a collision has probability at most $\gcd(c,2^w)/2^w\le L/2^w$. There are at most $(s+1)^L$ multisets by padding with a blank symbol. The union bound is at most $(s+1)^{2L}L/2^w<1$. Fix one successful list. Only the definitions of the table contents use it.
+
+Use $Z(\omega)=\diag(\chi_{a_i}(\omega))$ and denote the corresponding quantities by $F(\omega),M_L(\omega),N_L(\omega)$. Define maps from $\C^d$ to $\C^G\otimes\C^k$ by
+\[
+ \mathsf{E} x=|G|^{-1/2}\sum_\omega\ket \omega\otimes M_L(\omega)^*x,\qquad
+ \mathsf{R} x=|G|^{-1/2}\sum_\omega\ket \omega\otimes N_L(\omega)^*x .
+\]
+For $\mathcal F=\sum_\omega\ket \omega\langle \omega|\otimes F(\omega)$, equation~\eqref{feedback} and the two tail estimates give
+\begin{equation}\label{intertwine}
+ \|\mathcal F \mathsf{E}-\mathsf{R}V\|\le 2r^L/(1-r).
+\end{equation}
+Indeed, for each input the squared norm is an average over $\omega$.
+
+\begin{lemma}[Geometry of the two encoders]\label{fields}
+For $T=\mathsf{E}$ or $\mathsf{R}$ we have
+\begin{equation}\label{gram}
+             (1-r^{2L})I_d\preceq T^*T\preceq I_d .
+\end{equation}
+Write $\widehat T$ in the Fourier basis $|G|^{-1/2}\sum_\omega\chi_a(\omega)\ket \omega$ of the phase register. If $q_u$ is the number of nonzero entries in row $u$ of $\widehat T$, then each column $i$ satisfies
+\begin{equation}\label{weights}
+          \frac14\sum_u q_u|\widehat T_{ui}|^2\le 1 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+We use the cancellation in~\cite[Proposition~4.2]{OAI}. For either lower block in~\eqref{series} write its terms as $W^j H_0$. For $M_L$ take $(W,H_0)=(ZD,ZC)$ and for $N_L$ take $(Z^*D^*,Z^*B^*)$. In both cases $\|W\|\le r$ and $H_0H_0^*=I-WW^*$ by unitarity of $V$. At degree $m=j+1$ each entry is a linear combination of characters $\chi_{\pm(a_{i_1}+\cdots+a_{i_m})}$. The sign is positive throughout $M_L$ and negative throughout $N_L$. Distinct degrees have disjoint frequencies, also disjoint from the constant upper block. Character orthogonality eliminates the cross terms between degrees in the average Gram matrix. Its upper block is $I_k$ and its lower block is the average of
+\[
+ \sum_{j=0}^{L-1}W^j(I-WW^*)(W^*)^j=I-W^L(W^*)^L .
+\]
+This proves~\eqref{gram} even when $W$ is nonnormal.
+
+For the adjoint of either lower block, the rightmost factor acting on internal input $i$ is $Z^*$ or $Z$. Every path from that input contains its phase. A nonzero frequency specifies a unique multiset, after reversing the sign for $\mathsf{E}$. Hence a row of degree $m$ has at most $m$ possible input columns. A row of frequency zero comes from just one of the first $k$ inputs. For an internal column the squared norm at degree $m$ is at most $r^{2(m-1)}$ by Parseval, since $\|(W^{m-1}H_0)^*\|\le r^{m-1}$ pointwise. Thus the left side of~\eqref{weights} is at most
+\[
+               \frac14\sum_{m\ge1}m r^{2(m-1)}
+                 =\frac{1}{4(1-r^2)^2}=1 .
+\]
+For the first $k$ columns it is $1/4$.
+\end{proof}
+
+\subsection{Realizing an encoder with twelve queries}
+
+The weights in~\eqref{weights} allow a single amplification step, as in~\cite[Eqs.~(4.7)--(4.10) and (D.8)]{BRSL}. We use the actual row supports. Their size and location may be specified offline.
+
+In a shared register space with index $i$, row $u$ and a flag, define isometries $P$ from the input space and $Q$ from the row space. Suppress clean scratch registers. Set
+\[
+ P\ket i=\ket i\left(\sum_u \frac{\sqrt{q_u}}2\widehat T_{ui}\ket{u,1}
+                         + c_i\ket{0,0}\right),\qquad
+ Q\ket u=\left(\frac1{\sqrt{q_u}}\sum_{i:\widehat T_{ui}\ne0}\ket i\right)\ket{u,1}
+\]
+for $q_u>0$ in the second formula. Choose $c_i\ge0$ to normalize the first vector by~\eqref{weights}. For a zero row use any unit index state in the second formula. The retained indices ensure orthonormal columns within each isometry. Taking inner products gives $Q^*P=\widehat T/2$.
+
+Let $\iota_0$ place the valid input in the index register with the rest zero, and let $\gamma$ place the valid row in the row register with the rest zero. Apply Lemma~\ref{prep} twice to obtain physical unitaries $A_P,A_Q$ with
+\[
+       \|A_P\iota_0-P\|\le\delta,\qquad
+       \|A_Q\gamma-Q\|\le\delta .
+\]
+For labels outside the specified domains use any fixed unit vector. The two preparations use a common layout, padding unused scratch by zeros. For $B_0=A_Q^*A_P$,
+\[
+       \|2\gamma^*B_0\iota_0-\widehat T\|
+       =2\|(A_Q\gamma)^*(A_P\iota_0)-Q^*P\|\le4\delta .
+\]
+This comparison uses each preparation only on its specified clean input. Equations~\eqref{reflect}--\eqref{reflerr} applied to $B_0$ and~\eqref{gram} give error at most $r^{2L}+16\delta$ relative to $\gamma\widehat T$. Apply the positive Fourier transform of Section~\ref{sec:states} to accuracy $\delta$ with fresh work qubits. Extending the embeddings by zeros, the resulting unitary $U_T$ satisfies
+\begin{equation}\label{encode}
+                   \|U_T\iota_0-\gamma T\|\le r^{2L}+17\delta .
+\end{equation}
+In $\gamma T$, the row register consists of a phase label ranging over $2^w$ values and an index ranging over $k$ valid values. Equation~\eqref{encode} also bounds leakage into invalid indices. Each occurrence of $B_0$ or $B_0^*$ uses four queries, so the encoder uses twelve. The two reflections in~\eqref{reflect} use exact tests for zero work bits and valid indices, leaving the history unrestricted. The layouts and output embeddings for $\mathsf{E},\mathsf{R}$ coincide.
+
+\subsection{One recursive call per level}
+
+\begin{proof}[Proof of Theorem~\ref{thm:synthesis}]
+Take
+\[
+  J=32(b+1),\quad a=\lceil\log(8192(J+1))\rceil,\quad
+  \delta=2^{-a},\quad L=2a .
+\]
+Then $r^L=\delta\le 1/(8192(J+1))$. Since $s\ge d/32$ at every nonterminal step, after $J$ such steps the dimension would be at most $2^b(1-1/32)^J<1$. Thus the recursion reaches $d=1$ earlier. At that order read the two thresholds for the scalar phase by one word query, implement the phase to accuracy $\delta$, and clear the record by a second query. The scalar depends on the entire history of phase labels.
+
+At order $d\ge2$ apply Lemma~\ref{selection} to each target to obtain $V$ by a row permutation. First synthesize $V$, then undo the permutation. To synthesize $V$ use
+\[
+                          U_{\mathsf{R}}^*\,D_k\,U_{\mathsf{E}} ,
+\]
+where $D_k$ implements the family $F(\omega)$ on the valid row index, controlled by the phase label and all earlier labels. It acts trivially on the other parent registers and has fresh work qubits. If the clean-input error at order $k$ is $e_k$, then
+$\|D_k\gamma-\gamma\mathcal F\|\le e_k$, extending both embeddings to include the new zero registers. This bound holds coherently because we preserve every preceding label and the norm of a block diagonal operator is the maximum of its block norms.
+
+For clarity, multiply the comparison by the actual decoder's inverse $U_{\mathsf{R}}$. We have
+\begin{align*}
+ D_k U_{\mathsf{E}}\iota_0-U_{\mathsf{R}}\iota_0 V
+   ={}&D_k(U_{\mathsf{E}}\iota_0-\gamma \mathsf{E})+(D_k\gamma-\gamma\mathcal F)\mathsf{E}\\
+     &+\gamma(\mathcal F \mathsf{E}-\mathsf{R}V)+(\gamma \mathsf{R}-U_{\mathsf{R}}\iota_0)V .
+\end{align*}
+The first term uses only unitarity of $D_k$, including on invalid rows. The second uses $\|\mathsf{E}\|\le1$. By~\eqref{intertwine} and~\eqref{encode},
+\[
+ e_d\le e_k+2r^{2L}+34\delta+\frac{2r^L}{1-r}
+       \le e_k+43\delta .
+\]
+This is the single-call comparison of~\cite[Lemma~6.1]{OAI}, also used in~\cite[Appendix~B, Eq.~(72)]{HOZ}. The amplification steps at a nonterminal level are internal to the encoders, so the child circuit occurs only once. Summing from the terminal error gives at most $(43J+1)\delta<1/128$.
+
+Each level uses at most $12+12+2$ queries in addition to the child. A history uses at most $Jw$ bits. Each state preparation addresses the history, a local column or row, an interval coordinate and a word mask, with $O(b+w+\log(1/\delta))$ local bits. There are $O(J)$ table types across all levels. Tag and pad their addresses to one common width. This gives
+\[
+     s_b=O(Jw+b+\log(1/\delta))=O(b^2\log(b+1))
+\]
+address bits. The generator computes dimensions, widths and register offsets by integer arithmetic, and emits one copy of each smaller circuit. All ancillary spaces and nonquery gate counts are polynomial in $b$.
+
+For the target $W$, specify the tables recursively for every history using the exact smaller targets. There are finitely many choices of history. Use disjoint addresses for different levels, histories and lookup types. A lookup and its inverse use the same word. Fill unused addresses with zeros. The circuit layout and resource bounds depend only on $b$.
+
+Finally let $V_1=C_b^z\iota$ and $V_0=\iota W$. With identity factors on an arbitrary reference system suppressed,
+\[
+ V_1 X V_1^*-V_0 X V_0^*=(V_1-V_0)X V_1^*+V_0 X(V_1-V_0)^* .
+\]
+The trace norm is at most $2\|V_1-V_0\|\|X\|_1$. Partial trace contracts trace norm by duality with $Y\mapsto Y\otimes I$. Taking the supremum proves the channel estimate.
+\end{proof}
+
+\paragraph{Relation to polynomial-query synthesis.}
+For the qualitative separation in Theorem~\ref{thm:main}, polynomial query and address bounds already suffice. For example, take $n=b$, $d=2^b$, label length zero and $\beta=8$ in He, Ou and Zhao~\cite[Theorem~4.6 and Propositions~B.20, B.24]{HOZ}. Their formulation of OpenAI's construction gives a uniform polynomial-size circuit with clean-input error at most $1/512$. The same trace-norm estimate gives channel error at most $1/256$. With polynomial address width, $B\ge2^n$ and $\log B=\operatorname{poly}(n)$, so~\eqref{eq:degrees} still gives $t\ge 2^{n/4}/\operatorname{poly}(n)$. The quantitative bounds in the abstract use Theorem~\ref{thm:synthesis}.
+
+\clearpage
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0.5pt}
+\bibitem{Aar} S. Aaronson. Impossibility of succinct quantum proofs for collision-freeness. \arx{1101.0403}, 2011.
+\bibitem{AGL} S. Arunachalam, U. Girish, and N. Lifshitz. One clean qubit suffices for quantum communication advantage. \arx{2310.02406v1}, 2023.
+\bibitem{BBC} R. Beals, H. Buhrman, R. Cleve, M. Mosca, and R. de Wolf. Quantum lower bounds by polynomials. \arx{quant-ph/9802049}, 1998.
+\bibitem{BRSL} D. W. Berry, A. S. Rawat, S. Simon, and G. H. Low. Linear-query unitary synthesis with a classically computable Boolean oracle. \arx{2612.20543v1}, 2026.
+\bibitem{BGH} J. Bostanci, S. Grewal, J. Haferkamp, A. Huang, Y. Hwang, A. Natarajan, and C. Nirkhe. A quantum oracle separation between QMA(2) and QMA. \arx{2609.02865v1}, 2026.
+\bibitem{BT} M. Bun and J. Thaler. Hardness amplification and the approximate degree of constant-depth circuits. \arx{1311.1616}, 2013.
+\bibitem{EKLM} D. Ellis, G. Kindler, N. Lifshitz, and D. Minzer. Product mixing in compact Lie groups. \arx{2401.15456v7}, 2026.
+\bibitem{GMT} S. Grewal, S. Mutreja, and K. Tomer. A classical oracle separation between QMA and QMA(2). \arx{2610.06760v2}, 2026.
+\bibitem{HOZ} E. He, F. Ou, and M. Zhao. $\mathsf{unitaryQIP}=\mathsf{unitaryPSPACE}$. \arx{2611.02819v1}, 2026.
+\bibitem{OAI} OpenAI. \href{https://github.com/openai/math/blob/main/preprints/Polynomial-Time-Unitary-Synthesis-from-a-Boolean-Oracle-October-5-2026/paper.pdf}{Polynomial-time unitary synthesis from a Boolean oracle}. October 5, 2026.
+\bibitem{SLSB} Y. R. Sanders, G. H. Low, A. Scherer, and D. W. Berry. Black-box quantum state preparation without arithmetic. \href{https://doi.org/10.1103/PhysRevLett.122.020502}{\emph{Phys. Rev. Lett.} 122, 020502}, 2019. \arx{1807.03206v2}.
+\bibitem{SY} A. She and H. Yuen. Unitary property testing lower bounds by polynomials. \arx{2210.05885v2}, 2022.
+\bibitem{She} A. A. Sherstov. Breaking the Minsky--Papert barrier for constant-depth circuits. \href{https://doi.org/10.1137/15M1015704}{\emph{SIAM J. Comput.} 47(5), 1809--1857}, 2018. \href{https://web.cs.ucla.edu/~sherstov/pdf/sign-deg-ac0.pdf\#page=40}{Author's version, Corollary~7.2}.
+\end{thebibliography}
+\end{document}

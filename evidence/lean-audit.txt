@@ -1,0 +1,173 @@
+Missing 0
+Lean (version 4.14.0, arm64-apple-darwin23.6.0, commit 410fab728470, Release)
+1/77 Oracle.Spectral
+2/77 Oracle.Covariance
+3/77 Oracle.Projection
+4/77 Oracle.Observable
+5/77 Oracle.Translations
+6/77 Oracle.Density
+7/77 Oracle.Orbits
+8/77 Oracle.Convolution
+9/77 Oracle.LowConvolution
+10/77 Oracle.Mixing
+11/77 Oracle.Core
+12/77 Oracle.Cycles
+13/77 Oracle.Negative
+14/77 Oracle.UnitaryPower
+15/77 Oracle.Local
+16/77 Oracle.Target
+17/77 Oracle.Generators
+18/77 Oracle.Schur
+19/77 Oracle.Twirl
+20/77 Oracle.Overlap
+21/77 Oracle.Entry
+22/77 Oracle.Coordinates
+23/77 Oracle.Normalized
+24/77 Oracle.Transfer
+'Oracle.transfer_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Cert.agree_poly' depends on axioms: [propext, Classical.choice, Quot.sound]
+25/77 Oracle.Polynomial
+26/77 Oracle.Labels
+27/77 Oracle.Weight
+28/77 Oracle.Interp
+'Oracle.squareInterpolation' depends on axioms: [propext, Classical.choice, Quot.sound]
+29/77 Oracle.Delta
+30/77 Oracle.Tensor
+31/77 Oracle.Tree
+32/77 Oracle.Finite
+33/77 Oracle.Parameters
+'Oracle.parameter_nodes_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.parameter_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.queryDegree_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.parameter_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.parameter_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+34/77 Oracle.Bridge
+35/77 Oracle.Results
+36/77 Oracle.Sampling
+37/77 Oracle.Tables
+38/77 Oracle.OrbitLaw
+39/77 Oracle.Scales
+40/77 Oracle.Verifier
+41/77 Oracle.Main
+42/77 Oracle.GapShift
+43/77 Oracle.GapWeight
+44/77 Oracle.GapDual
+45/77 Oracle.ToricDensity
+46/77 Oracle.MomentSpan
+47/77 Oracle.Diagonalization
+48/77 Oracle.GapSymmetric
+49/77 Oracle.WeightSeparate
+'Oracle.Neg.chi_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.weights_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+50/77 Oracle.GapCount
+'Oracle.GapCount.small_weight_binomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+51/77 Oracle.GapCharacter
+52/77 Oracle.PlaneSpec
+53/77 Oracle.PlaneTrick
+54/77 Oracle.WeightSplit
+'Oracle.Neg.weights_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+55/77 Oracle.GapTrace
+56/77 Oracle.Dimension
+57/77 Oracle.Mass
+58/77 Oracle.Effects
+59/77 Oracle.EuclideanError
+60/77 Oracle.Fresh
+61/77 Oracle.BitLayout
+62/77 Oracle.Readout
+63/77 Oracle.Device
+64/77 Oracle.Born
+65/77 Oracle.Attainment
+66/77 Oracle.ProductDensity
+67/77 Oracle.Score
+68/77 Oracle.Width
+69/77 Oracle.Implementation
+70/77 Oracle.Grid
+71/77 Oracle.EntryError
+72/77 Oracle.GridWidth
+73/77 Oracle.FiniteFamily
+74/77 Oracle.IndexMeasurement
+75/77 Oracle.Protocol
+76/77 Oracle.Independence
+77/77 Oracle.Regression
+Audited 1034 theorem declarations including auxiliary lemmas in 77 modules. Allowed axioms: propext, Classical.choice, Quot.sound.
+'Oracle.proposition4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.labels_of_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.theorem7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.theorem8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.excludeMajority' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.paperBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.parameter_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Haar.mixing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.threeFactors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.schur' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.EntryPolynomial.polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Overlap.overlap_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Overlap.no_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Overlap.yes_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.Verifier.no_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.Verifier.yes_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.concreteProposition4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.concreteLabels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.concreteBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.independentHaar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.spareRegression' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.spareOne_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Cert.noFactorTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.GapCount.small_weight_binomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.weight_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.plane_trick' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.weights_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.class_coords' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.small_character_binomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.character_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.binomialGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.binomialMixing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.binomialProposition4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.dimensionGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.cutoffGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.threeFactorsSU' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.proposition4SU' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.labelsSU' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.queryBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.prepare_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.minus_ideal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.mass_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.Layer.Close.replace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.ProbClose.pull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.error_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.synthesis_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.good_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.select_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.sequence_ideal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.experiment_trial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.pair_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.born_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.density_spectral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.density_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.score_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.score_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.score_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.score_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.realizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.tableBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.eventualBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.bounds_by_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.grid_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.entry_synthesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.grid_covers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.grid_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.grid_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.grid_eventual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.outcome_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.outcome_smul_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.honest_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.has_measurement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.Agrees.mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.orScore_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.Agrees.or_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.Agrees.honest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.protocol_of_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.tableProtocol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.uniformProtocol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Neg.gridProtocol' depends on axioms: [propext, Classical.choice, Quot.sound]
+Clean build and audit passed.

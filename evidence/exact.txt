@@ -1,0 +1,16 @@
+Factor order: all 216 triples in S3 OK
+Weyl dimension estimate: 7617 interval counts OK
+Boolean inversion: 93 basis functions on the radius-3 ball OK
+Scaled restriction: 1344 exact evaluations including 0 and 2^-1000 OK
+Antisymmetrizer: 29976 signed trace terms, d=-1 and rank tests OK
+OR composition: 21 moments and every proper parity marginal OK
+Verifier probabilities and Markov bound OK
+K=t=2: cross-moment discrepancy -1/289
+K=3: 4657 Boolean monomials matched by layer symmetry
+K=4: 8257 Boolean monomials matched by layer symmetry
+Complex two-forms: all 6 exact overlap calculations agree
+Center frequency obstructions checked for 4 sample sizes
+16 mask tables are unitary: 4 XOR, 4 negative XOR, 8 mixing.
+Controlled sign and clean-column inverse checks OK.
+20 toy layouts and both acceptance margins OK.
+100 dyadic precision and recursion budgets OK.

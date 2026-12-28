@@ -1,0 +1,6 @@
+Exact rational/integer bounds and 100 schedules OK.
+73 phase records, worst error 0.0071486. All 64 interval states OK.
+Gram eigenvalues [0.97917937 0.99081062 1.         1.        ] max weighted column squared norm 0.304313683911123
+Gram eigenvalues [0.97880485 0.99118514 1.         1.        ] max weighted column squared norm 0.30651086310849057
+The collapsed frequency control has rank 2.
+Synthesis examples passed.
